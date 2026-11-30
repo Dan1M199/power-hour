@@ -5616,7 +5616,7 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
   .me.open .me-panel { background-color: color-mix(in srgb, var(--header) 80%, var(--dock-glass)); box-shadow: var(--glass-float); }
   .tabs.dragging .tab-ink { transition: scale 150ms ease-out; scale: 1.03 1.09; }
   .tabs.dragging .tab-ink::after { content: ''; position: absolute; inset: 1px; border-radius: inherit;
-    background: radial-gradient(ellipse at 45% 0%, rgb(255 255 255 / 58%), transparent 65%); pointer-events: none; }
+    background: radial-gradient(ellipse at 45% 0%, color-mix(in srgb, var(--chalk) 58%, transparent), transparent 65%); pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tabs.dragging .tab-ink, .tabs.dragging a.hot .ti { scale: 1; transition: none; }
@@ -5633,14 +5633,104 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
     .car-nav {
-      background: linear-gradient(180deg, rgb(255 255 255 / 9%), transparent 48%), color-mix(in srgb, var(--board) 87%, transparent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--chalk) 9%, transparent), transparent 48%), color-mix(in srgb, var(--board) 87%, transparent);
       -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
     }
   }
 }
-.car-nav :is(.car-arrow, .car-pause) { box-shadow: inset 0 1px 1px rgb(255 255 255 / 35%), inset 0 -1px 1px rgb(0 0 0 / 24%); }
-.car-nav :is(.car-arrow, .car-pause):active { box-shadow: inset 0 2px 4px rgb(0 0 0 / 30%); }
+.car-nav :is(.car-arrow, .car-pause):active { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--island) 30%, transparent); }
 @media (max-width: 760px) {
   .car-nav { padding: 6px; }
   .car-nav :is(.car-arrow, .car-pause) { width: 44px; height: 44px; }
+}
+
+/* ---------- Liquid Glass, after Glisse (Nov 30, Dan's request: "apply the new liquid glass principles to all UI elements as
+   needed, and optimize for mobile"). Glisse (glisse.kelvinzhang.ca) is Apple's Liquid Glass for the web; its rules, as kept here:
+   1. Glass is the layer that floats: the header, the dock and its circle, the top pill, the headline transport, the sticky
+      bars (What if's changes, the scenario bar), the sheets and notes that rise over the page, the tooltip. Cards, chips
+      and anything that scrolls with the page stay solid. Chips on the grass stop being glass on phones (rule 5).
+   2. One material. Every floating piece has the same lit rim: light from the upper left, so the top-left edge is bright,
+      the bottom-right catches a fainter return, and a soft inner glow gives the slab its thickness (--lg-rim).
+   3. Regular or smoked. Glass holding words is regular (more tint, more frost, so a sentence reads over anything:
+      --lg-regular); the dock and the circle hold bold icons and stay clearer. Dark pieces are smoked glass (--lg-smoke),
+      the same rim on the board's green-black. The black islands (streak, swipe chip) are the Dynamic Island: not glass.
+   4. Interactive glass grows under a finger: the circle, the top pill and the transport's buttons swell and light up from
+      the touch (src/touch.js, GROW) where the cards still dip.
+   5. Phones: no glass on glass and less blur to draw. Section titles and filter pills sit on the flat grass, where frost
+      has nothing to bend, so on phones they are solid paper; the rest of the floating glass blurs a little less.
+   Reduced transparency and increased contrast make every piece solid, as Glisse does on its own. Kept last. */
+:root {
+  --lg-hi: rgb(255 255 255 / 0.92);
+  --lg-lo: rgb(255 255 255 / 0.5);
+  --lg-glow: rgb(255 255 255 / 0.28);
+  --lg-foot: rgb(16 45 29 / 0.16);
+  --lg-regular: color-mix(in srgb, var(--header) 76%, transparent);
+  --lg-smoke: color-mix(in srgb, var(--board) 80%, transparent);
+  --lg-mine: color-mix(in srgb, var(--mine-bg) 82%, transparent);
+  --lg-frost-regular: blur(18px) saturate(1.8) brightness(1.04);
+  --lg-frost-smoke: blur(16px) saturate(1.5);
+}
+:root[data-theme='dark'] {
+  --lg-hi: rgb(255 255 255 / 0.42);
+  --lg-lo: rgb(255 255 255 / 0.16);
+  --lg-glow: rgb(255 255 255 / 0.06);
+  --lg-foot: rgb(0 0 0 / 0.34);
+  --lg-smoke: color-mix(in srgb, var(--board) 84%, transparent);
+  --lg-frost-regular: blur(18px) saturate(1.6) brightness(0.92);
+}
+:root, :root[data-theme='dark'] {
+  --lg-rim: inset 1.5px 1.5px 0.5px -0.5px var(--lg-hi), inset -1px -1px 0.5px -0.5px var(--lg-lo),
+    inset 0 0 14px -2px var(--lg-glow), inset 0 -8px 14px -10px var(--lg-foot);
+  --glass-rim: var(--lg-rim);
+  --chrome-rim: var(--lg-rim);
+}
+
+/* --- regular glass: pieces that hold words --- */
+.bz-install, .wi-changes, .me-panel, .me.open .me-panel {
+  -webkit-backdrop-filter: var(--lg-frost-regular); backdrop-filter: var(--lg-frost-regular); }
+.bz-install { background-color: var(--lg-regular);
+  box-shadow: var(--lg-rim), 0 0 0 1px var(--outline), 0 4px 0 var(--ledge), 0 24px 44px -14px var(--cast); }
+.bz-install-steps i { background-color: color-mix(in srgb, var(--chalk) 55%, transparent); box-shadow: var(--lg-rim); }
+.wi-changes { background-color: var(--lg-mine);
+  box-shadow: var(--lg-rim), 0 0 0 1.5px var(--outline), 0 4px 0 1.5px var(--ledge-gold), 0 12px 18px -10px var(--cast); }
+@media (max-width: 760px) { .me.open .me-panel { background-color: var(--lg-regular); } }
+
+/* --- smoked glass: the dark pieces that float --- */
+.pth-bar, .tx-hello, .tip { -webkit-backdrop-filter: var(--lg-frost-smoke); backdrop-filter: var(--lg-frost-smoke); }
+.pth-bar { background: var(--lg-smoke);
+  box-shadow: var(--lg-rim), 0 0 0 1.5px var(--outline), 0 5px 0 1.5px var(--ledge-gold), 0 18px 28px -12px var(--cast); }
+.tx-hello { background: var(--lg-smoke);
+  box-shadow: var(--lg-rim), 0 0 0 var(--edge) var(--outline), 0 4px 0 var(--edge) var(--ledge-gold), 0 14px 20px -8px color-mix(in srgb, var(--island) 60%, transparent); }
+.tip, :root[data-theme='dark'] .tip { color: var(--chalk); background: var(--lg-smoke); box-shadow: var(--lg-rim), 0 4px 0 var(--ledge), 0 10px 18px -8px var(--cast); }
+/* the transport: clearer where the lens can bend the sky through it (Chromium, src/liquid.js), the same smoke elsewhere */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+    html.liquid .car-nav { background: linear-gradient(180deg, color-mix(in srgb, var(--chalk) 9%, transparent), transparent 48%), color-mix(in srgb, var(--board) 76%, transparent);
+      -webkit-backdrop-filter: blur(10px) var(--lg-lens) saturate(1.6); backdrop-filter: blur(10px) var(--lg-lens) saturate(1.6); }
+  }
+}
+.car-nav :is(.car-arrow, .car-pause) { box-shadow: inset 1px 1px 0.5px -0.5px color-mix(in srgb, var(--chalk) 45%, transparent), inset -1px -1px 0.5px -0.5px color-mix(in srgb, var(--chalk) 16%, transparent); }
+
+/* --- the sheet: What if's alternatives rise as glass with the lit rim along their top; the list itself stays solid, so it
+   reads at every length, as an iPhone sheet goes opaque once it's pulled all the way up --- */
+.wi-sheet { box-shadow: var(--lg-rim), 0 0 0 1.5px var(--outline), 0 -18px 40px -16px var(--cast); }
+.wi-sheet-grip span { background: color-mix(in srgb, var(--ink) 22%, transparent); box-shadow: none; }
+
+/* --- phones: less to draw --- */
+@media (max-width: 760px) {
+  :root, :root[data-theme='dark'] { --lg-frost-regular: blur(14px) saturate(1.7); --lg-frost-smoke: blur(12px) saturate(1.4); }
+  /* chips on the flat grass: solid paper, no blur (no glass on content, and a page of section titles no longer
+     composites a frosted layer each while scrolling) */
+  .sec-title, .filters :is(button, a):not([aria-pressed='true'], [aria-current='page'], :disabled),
+  :root[data-theme='dark'] :is(.sec-title, .filters :is(button, a):not([aria-pressed='true'], [aria-current='page'], :disabled)) {
+    background-color: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* the sheet above the dock, the note and the tooltip keep thumb-sized targets and clear the home bar */
+  .bz-install { border-radius: 28px; }
+  .bz-install-btns button { min-height: 44px; }
+}
+
+/* --- Reduce transparency, Increase contrast: solid, as Glisse does --- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root, :root[data-theme] { --lg-regular: var(--header); --lg-smoke: var(--board); --lg-mine: var(--mine-bg); }
+  :is(.bz-install, .wi-changes, .me-panel, .pth-bar, .tx-hello, .tip, .car-nav) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
