@@ -11,11 +11,13 @@
 //    specular highlight along the rim (styles.css, "2.3"). One listener, one frame at most per move.
 //  - scroll edges: a strip at the top of the window (and on phones the foot, behind the dock) softly blurs and fades
 //    what scrolls under the floating bars, the way an iPhone app's content melts under its bars.
-// No React here: every node touched is the static chrome in index.html or one this file adds to <body>.
+// No React here: every node touched is the static chrome in index.html or one this file adds to <body>, except the
+// headline transport (.car-nav, Nov 30), which React renders without a style prop, so the custom properties set on it
+// here (--lg-lens, --lx, --ly, --lo) are never overwritten; its filter is dropped when its page goes.
 
 const root = document.documentElement;
 const NS = 'http://www.w3.org/2000/svg';
-const LENSED = ['.topbar', '.tabs', '.me-btn', '.tx-top'];
+const LENSED = ['.topbar', '.tabs', '.me-btn', '.tx-top', '.car-nav'];
 const BEZEL = 18;   // px of rim that bends, at most (less on small pieces)
 const DEPTH = 34;   // feDisplacementMap scale: the rim pulls from up to half this far inside
 
@@ -55,6 +57,8 @@ function lens(node) {
   const id = `lg-${++n}`;
   let size = '';
   const build = () => {
+    // a piece that left the page (the transport goes with its page) takes its filter with it
+    if (!node.isConnected) { ro.disconnect(); defs.querySelector(`#${id}`)?.remove(); return; }
     const w = Math.round(node.offsetWidth), h = Math.round(node.offsetHeight);
     if (w < 8 || h < 8 || `${w}x${h}` === size) return;
     size = `${w}x${h}`;
@@ -68,17 +72,18 @@ function lens(node) {
       + `<feDisplacementMap in="SourceGraphic" in2="map" scale="${DEPTH}" xChannelSelector="R" yChannelSelector="G"/>`;
     node.style.setProperty('--lg-lens', `url(#${id})`);
   };
-  new ResizeObserver(() => requestAnimationFrame(build)).observe(node);
+  const ro = new ResizeObserver(() => requestAnimationFrame(build));
+  ro.observe(node);
   build();
 }
 
 // the rim's light follows a mouse: where the pointer is on each piece, and how near
-function light(nodes) {
+function light(getNodes) {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   let x = 0, y = 0, queued = false;
   const paint = () => {
     queued = false;
-    for (const node of nodes) {
+    for (const node of getNodes()) {
       const r = node.getBoundingClientRect();
       if (!r.width) continue;
       const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
@@ -93,7 +98,7 @@ function light(nodes) {
     x = e.clientX; y = e.clientY;
     if (!queued) { queued = true; requestAnimationFrame(paint); }
   }, { passive: true });
-  document.addEventListener('pointerleave', () => nodes.forEach((node) => node.style.setProperty('--lo', '0')));
+  document.addEventListener('pointerleave', () => getNodes().forEach((node) => node.style.setProperty('--lo', '0')));
 }
 
 function edges() {
@@ -122,8 +127,13 @@ export function initLiquid() {
     defs = document.createElementNS(NS, 'defs');
     svg.append(defs);
     document.body.append(svg);
-    // the top pill is added by src/touch.js, so wait a frame for it
-    requestAnimationFrame(() => { nodes().forEach(lens); root.classList.add('liquid'); });
+    // the top pill is added by src/touch.js, so wait a frame for it; the headline transport mounts and remounts with
+    // its page, so new ones are lensed as they arrive
+    const done = new WeakSet();
+    const lensAll = () => nodes().forEach((node) => { if (!done.has(node)) { done.add(node); lens(node); } });
+    requestAnimationFrame(() => { lensAll(); root.classList.add('liquid'); });
+    const app = document.getElementById('app');
+    if (app) new MutationObserver(() => { if (app.querySelector('.car-nav')) requestAnimationFrame(lensAll); }).observe(app, { childList: true, subtree: false });
   }
-  requestAnimationFrame(() => light(nodes()));
+  requestAnimationFrame(() => light(nodes));
 }

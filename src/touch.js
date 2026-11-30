@@ -38,7 +38,10 @@ export function haptic() {
 // ---------- press ----------
 const PRESSABLE = 'a[href], button:not(:disabled), summary, [role="button"], .team-pick';
 // these run their own gestures or are too small a world to dress up: the dock, the emoji picker, the desk
-const HANDS_OFF = '.tabs, .rxn, .adm-page, .paper input, .tx-top, .me-panel select';
+const HANDS_OFF = '.tabs, .rxn, .adm-page, .paper input, .me-panel select';
+// Liquid Glass controls (Nov 30, after Glisse's interactive glass): floating glass swells under a finger instead of
+// dipping, and the bubble of light still spreads from the touch
+const GROW = '.me-btn, .tx-top, .car-arrow, .car-pause';
 const SPRING = 'cubic-bezier(0.3, 1.5, 0.5, 1)';
 
 function initPress() {
@@ -68,8 +71,10 @@ function initPress() {
     if (!r.width || !r.height) return;
     release();
     held = node;
-    // the dip: about 5px off the longer side, so a pill visibly gives and a card barely breathes
-    const s = Math.max(0.93, 1 - 5 / Math.max(r.width, r.height));
+    // the dip: about 5px off the longer side, so a pill visibly gives and a card barely breathes; glass swells
+    // about 6px instead
+    const size = Math.max(r.width, r.height);
+    const s = node.matches(GROW) ? Math.min(1.14, 1 + 6 / size) : Math.max(0.93, 1 - 5 / size);
     dip = node.animate([{ scale: '1' }, { scale: String(s) }], { duration: 110, easing: 'ease-out', fill: 'forwards' });
     // the light: a box the shape of the thing pressed, a bubble growing in it from under the finger
     const cs = getComputedStyle(node);
