@@ -115,7 +115,7 @@ function Emo({ e, play }) {
       {play && k === 'confetti' && (
         <span className="rxn-bits" aria-hidden="true">
           {[0, 60, 120, 180, 240, 300].map((a, i) => (
-            <b key={a} style={{ '--a': `${a + 15}deg`, '--c': ['#f5a524', '#e5484d', '#2f6bff', '#12a150', '#a855f7', '#f5a524'][i] }} />
+            <b key={a} style={{ '--a': `${a + 15}deg`, '--c': ['#F69511', '#EC5B13', '#3E7CF1', '#12a150', '#a855f7', '#F69511'][i] }} />
           ))}
         </span>
       )}

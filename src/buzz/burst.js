@@ -7,10 +7,10 @@ import { react, rx } from '../hero/reactions.js';
 import { haptic } from '../touch.js';
 
 const FIRE = '🔥';
-const FLAME = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bzfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE01A"/><stop offset="0.55" stop-color="#F9B000"/><stop offset="1" stop-color="#FF5A1F"/></linearGradient></defs>
+const FLAME = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bzfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E257"/><stop offset="0.55" stop-color="#F69511"/><stop offset="1" stop-color="#EC5B13"/></linearGradient></defs>
 <path d="M12 1.6c.7 3.7 6.1 6.3 6.1 12.1a6.1 6.1 0 0 1-12.2 0c0-3.1 1.7-5.2 3.3-6.5.1 2.1 1 3.3 2.1 3.8-.4-3.6-.1-6.5.7-9.4z" fill="url(#bzfg)" stroke="#12301A" stroke-width="1.1" stroke-linejoin="round"/>
 <path d="M12.2 11.4c.4 1.9 3 3.1 3 5.9a3.2 3.2 0 0 1-6.4 0c0-1.5.8-2.6 1.6-3.2.1 1 .5 1.6 1 1.9-.1-1.7.2-3.2.8-4.6z" fill="#FFF6B8"/>
-<path d="M8.4 10.2c-.6 1-.9 2-.8 3.1" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.9"/></svg>`;
+<path d="M8.4 10.2c-.6 1-.9 2-.8 3.1" stroke="#F7F8F6" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.9"/></svg>`;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function fireBurst(x, y) {

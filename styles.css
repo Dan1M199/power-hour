@@ -48,16 +48,28 @@
 @font-face { font-family: 'Caveat'; font-style: normal; font-weight: 400 700; font-display: swap;
   src: url('assets/fonts/caveat-latin.woff2') format('woff2'); }
 /* constant colours: every literal the stylesheet used, lifted here so no rule names a colour itself (Hallmark 48).
-   They stay the same in both themes; the themed palette is the :root block below. Pure white and black are tinted a hair
-   toward the grass. */
+   They stay the same in both themes; the themed palette is the :root block below. White is Origin and black is Void,
+   the site palette's two neutrals. */
 :root {
+  /* the palette (Nov 30, Dan's request): every colour within reach of one of these was moved onto it */
+  --origin: #F7F8F6;
+  --photon: #F7E257;
+  --impulse: #F69511;
+  --flux: #EC5B13;
+  --critical: #910A22;
+  --ion: #6FEEFA;
+  --vector: #3E7CF1;
+  --phase: #3A0CC1;
+  --spectrum: #31078A;
+  --depth: #23074F;
+  --void: #070707;
   --groove-coral: #FF5C5C;   /* the groove (Nov 24): the colours of assets/groove.webp, for SVG strokes that can't take a picture */
   --groove-pink: #F25CF0;
   --groove-lilac: #C3A4FF;
   --groove-blue: #2F6BFF;
   --groove-gold: #E6C64A;
   --board-day: #0D2415;
-  --bone: #FBF6EF;
+  --bone: var(--origin);
   --ink-day: #0B2412;
   --outline-day: #12301A;
   --tone-amber-16: #3D3416;
@@ -65,18 +77,18 @@
   --tone-amber-24: #785000;
   --tone-amber-35: #B07B00;
   --tone-amber-39: #C98A00;
-  --tone-amber-45: #E3A500;
+  --tone-amber-45: var(--impulse);
   --tone-amber-47: #F2C200;
   --tone-amber-51: #FFC107;
   --tone-amber-55-2: #FFC21A;
-  --tone-amber-55: #E2AD34;
-  --tone-amber-65-2: #FFD54A;
-  --tone-amber-65: #FFD44A;
+  --tone-amber-55: var(--impulse);
+  --tone-amber-65-2: var(--photon);
+  --tone-amber-65: var(--photon);
   --tone-amber-69: #B9B3A7;
   --tone-amber-70: #BDB7AA;
   --tone-amber-74: #D5C9A5;
-  --tone-amber-75: #FFE082;
-  --tone-amber-80: #FFE59A;
+  --tone-amber-75: var(--photon);
+  --tone-amber-80: var(--photon);
   --tone-amber-81: #F5E3A6;
   --tone-amber-83-2: #FFE9A8;
   --tone-amber-83: #FFECAA;
@@ -85,7 +97,7 @@
   --tone-blue-20: #182E50;
   --tone-blue-21: #2C3340;
   --tone-blue-23: #1D3157;
-  --tone-blue-50: #2231DD;
+  --tone-blue-50: var(--phase);
   --tone-green-11: #122719;
   --tone-green-12: #0E2E16;
   --tone-green-13: #13301C;
@@ -139,9 +151,9 @@
   --tone-grey-19: #302A38;
   --tone-grey-23: #3F3B35;
   --tone-grey-27: #4A463F;
-  --tone-grey-3: #040C07;
-  --tone-grey-4-2: #0B070E;
-  --tone-grey-4: #04100A;
+  --tone-grey-3: var(--void);
+  --tone-grey-4-2: var(--void);
+  --tone-grey-4: var(--void);
   --tone-grey-52: #8A877E;
   --tone-grey-57: #8C9197;
   --tone-grey-65: #AAA0AE;
@@ -158,13 +170,13 @@
   --tone-grey-89: #E8E5DD;
   --tone-grey-8: #10141A;
   --tone-grey-90: #EDE9E0;
-  --tone-grey-93-2: #EEF4E7;
+  --tone-grey-93-2: var(--origin);
   --tone-grey-93-3: #F1EFE9;
   --tone-grey-93-4: #EAF4E6;
-  --tone-grey-93: #F4F1E8;
+  --tone-grey-93: var(--origin);
   --tone-grey-94: #F3ECF2;
-  --tone-grey-96: #FAF7F0;
-  --tone-grey-98: #FFFCF7;
+  --tone-grey-96: var(--origin);
+  --tone-grey-98: var(--origin);
   --tone-orange-12: #3C1E00;
   --tone-orange-18: #5A3200;
   --tone-orange-20: #4A321D;
@@ -177,12 +189,12 @@
   --tone-orange-34-2: #8B4A22;
   --tone-orange-34: #7B5534;
   --tone-orange-36: #8B5A2B;
-  --tone-orange-50: #FFA000;
-  --tone-orange-53: #F4661B;
-  --tone-orange-56: #FF5A1F;
-  --tone-orange-58: #FF6A2B;
+  --tone-orange-50: var(--impulse);
+  --tone-orange-53: var(--flux);
+  --tone-orange-56: var(--flux);
+  --tone-orange-58: var(--flux);
   --tone-orange-59: #A4978A;
-  --tone-orange-66: #E9A66A;
+  --tone-orange-66: var(--impulse);
   --tone-orange-67: #E58E70;
   --tone-orange-76: #FFCC85;
   --tone-orange-84: #E3D7CA;
@@ -200,18 +212,18 @@
   --tone-purple-81: #D2C6D6;
   --tone-red-19: #44201F;
   --tone-red-22: #4A2A26;
-  --tone-red-33: #8A2B1D;
-  --tone-red-34: #8A3A24;
-  --tone-red-38: #8A3B37;
+  --tone-red-33: var(--critical);
+  --tone-red-34: var(--critical);
+  --tone-red-38: var(--critical);
   --tone-red-39: #B3141C;
   --tone-red-41: #A04A32;
   --tone-red-47-2: #B5573D;
   --tone-red-47: #C62828;
-  --tone-red-51-2: #E8341C;
+  --tone-red-51-2: var(--flux);
   --tone-red-51: #D32F2F;
   --tone-red-53: #C4664A;
-  --tone-red-58: #D27354;
-  --tone-red-62: #FF5A3D;
+  --tone-red-58: var(--flux);
+  --tone-red-62: var(--flux);
   --tone-red-63: #D16F6F;
   --tone-red-67: #E57373;
   --tone-red-72: #FF7B72;
@@ -226,14 +238,14 @@
   --tone-sky-32: #0266A3;
   --tone-sky-40: #2470A8;
   --tone-sky-41-2: #286EAA;
-  --tone-sky-41: #0288D1;
-  --tone-sky-52: #0A84FF;
+  --tone-sky-41: var(--vector);
+  --tone-sky-52: var(--vector);
   --tone-sky-71: #9DB6CC;
   --tone-sky-74-2: #81D4FA;
   --tone-sky-74: #86D2F5;
   --tone-sky-75: #B3C1C9;
-  --tone-sky-76: #8ED6F8;
-  --tone-sky-85: #B3E5FC;
+  --tone-sky-76: var(--ion);
+  --tone-sky-85: var(--ion);
   --tone-sky-91: #DCE9F4;
   --tone-teal-12: #102D20;
   --tone-teal-17-2: #173F30;
@@ -260,7 +272,7 @@
   --tone-violet-77: #BCA9E0;
   --tone-violet-83: #D7A6FF;
   --tone-violet-85: #D8CCE3;
-  --tone-yellow-62: #FFEB3B;
+  --tone-yellow-62: var(--photon);
   --tone-yellow-81: #FFF3A0;
   --tone-yellow-82: #FFF0A3;
 }
@@ -271,8 +283,8 @@
   --grass: #3E9F46;
   --grass-2: #76B038;
   --lime: #BFD02A;
-  --yellow: #FFE01A;   /* the first-down line: you */
-  --amber: #F9B000;    /* the goalposts: leaders and featured cards. Pressing things is magenta now */
+  --yellow: var(--photon);   /* the first-down line: you */
+  --amber: var(--impulse);    /* the goalposts: leaders and featured cards. Pressing things is magenta now */
   /* supporting */
   --sky-1: #4FBDF2;
   --sky-2: #6DC9F5;
@@ -280,7 +292,7 @@
   --stripe: #359A3F;   /* the lighter mowing stripe */
   --turf: #134A18;     /* the end zone */
   --board: #0D2415;    /* scoreboards */
-  --chalk: #FDFEFB;
+  --chalk: var(--origin);
   --tile: #D9E6CC;     /* the tray: a panel recessed into a card (ink-3 4.7:1 on it) */
   --tile-2: #C3D6B2;   /* tracks and hover fills, a step darker so they read inside a tray too */
   --line: #BFD2AE;     /* dividers */
@@ -292,12 +304,12 @@
   --flag: #C62828;
   --a: #0FA0E8;        /* left team in a matchup */
   --a-ink: #00578F;
-  --b: #F9B000;        /* right team */
+  --b: var(--impulse);        /* right team */
   --b-ink: #8A4C00;
   --mine-bg: #FFF3A3;
   --mine-edge: #E8B800; /* the 2px inset that marks your row, cell or trade side */
   /* surfaces that change with the theme (the night game redefines them at the end of this file) */
-  --paper: #FFFFFF;     /* white chips and inputs: chalk is the colour, paper is the surface */
+  --paper: var(--origin);     /* white chips and inputs: chalk is the colour, paper is the surface */
   --header: #DCEFFA;    /* the solid sticky header */
   --good-bg: #DFF0D6;   /* tinted chips: up, strong, good */
   --bad-bg: #FBD9D9;    /* tinted chips: down, need, bad */
@@ -310,11 +322,11 @@
      the bright rim along its upper edge. The face is near-white so the trays inside a card read a clear step darker. */
   --edge: 1px;
   --outline: rgba(11, 36, 18, 0.26);
-  --face: #F7FAF3;
+  --face: var(--origin);
   /* a tray is pressed into the card: a hard inner shadow under its top edge and a faint inked rim, no blur */
   --tray-edge: inset 0 3px 6px rgba(11, 36, 18, 0.18), inset 0 0 0 1px rgba(11, 36, 18, 0.1);
-  --sheen: linear-gradient(180deg, #FFFFFF 0, rgba(255, 255, 255, 0) 100%);
-  --rim: inset 0 1.5px 0 #FFFFFF, inset 0 -16px 20px -16px rgba(11, 36, 18, 0.22);
+  --sheen: linear-gradient(180deg, var(--origin) 0, rgba(255, 255, 255, 0) 100%);
+  --rim: inset 0 1.5px 0 var(--origin), inset 0 -16px 20px -16px rgba(11, 36, 18, 0.22);
   /* buttons: a hard-edged cartoon gloss over the top half */
   --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0, rgba(255, 255, 255, 0.06) 52%, rgba(60, 35, 0, 0.1) 100%);
   /* a cartoon glint for the dark scoreboards: a stroke hugging the corner and a dot */
@@ -322,7 +334,7 @@
   --pop: #FF0080;       /* electric magenta: tiny hints only, on a few ledges and text selection. Never a fill, never text */
   /* shading: the soft shadow a raised thing casts, a small chip's volume, and a pressable pill's two states */
   --cast: rgba(6, 34, 14, 0.55);
-  --rim-top: inset 0 1.5px 0 #FFFFFF;
+  --rim-top: inset 0 1.5px 0 var(--origin);
   --chip-shade: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(11, 36, 18, 0.14), 0 2px 4px -1px rgba(6, 34, 14, 0.4);
   --press: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 5px rgba(120, 70, 0, 0.3), 0 0 0 1px rgba(11, 36, 18, 0.28), 0 3px 0 var(--ledge-gold), 0 7px 10px -3px rgba(90, 50, 0, 0.5);
   --press-down: inset 0 2px 4px rgba(90, 50, 0, 0.45), 0 0 0 1px rgba(11, 36, 18, 0.28), 0 1px 0 var(--ledge-gold);
@@ -330,10 +342,10 @@
   --soft-down: inset 0 2px 4px rgba(11, 36, 18, 0.2), 0 0 0 1px rgba(11, 36, 18, 0.24), 0 1px 0 var(--ledge);
   /* the drawer a report slides out of, and what a panel inside it looks like: raised, not recessed */
   --drawer: #CBDCBB;
-  --in-tile: #F7FAF3;
+  --in-tile: var(--origin);
   --in-tile-2: #D9E6CC;
   --in-line: #C9D9BA;
-  --in-tray: inset 0 1.5px 0 #FFFFFF, 0 0 0 1px rgba(11, 36, 18, 0.1), 0 7px 11px -6px var(--cast);
+  --in-tray: inset 0 1.5px 0 var(--origin), 0 0 0 1px rgba(11, 36, 18, 0.1), 0 7px 11px -6px var(--cast);
   --display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
   --body: 'Albert Sans', 'Segoe UI', system-ui, sans-serif;
   --hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
@@ -3919,7 +3931,7 @@ main::after { border-radius: 56px 56px 0 0; }
   --smoke: rgba(9, 28, 16, 0.76);            /* the dark boards that float: the tooltip, the 2.0 note */
   /* a card's sheen picks up the sky, and its upper edge is wet */
   --sheen: linear-gradient(180deg, rgba(206, 236, 253, 0.95) 0, rgba(255, 255, 255, 0) 100%);
-  --rim: inset 0 2px 0 #FFFFFF, inset 0 0 0 1.5px rgba(255, 255, 255, 0.7), inset 0 -16px 20px -16px rgba(11, 36, 18, 0.22);
+  --rim: inset 0 2px 0 var(--origin), inset 0 0 0 1.5px rgba(255, 255, 255, 0.7), inset 0 -16px 20px -16px rgba(11, 36, 18, 0.22);
   --shine: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(140, 212, 255, 0.1) 30%, rgba(255, 255, 255, 0.5) 50%, rgba(140, 212, 255, 0.1) 70%, rgba(255, 255, 255, 0) 100%);
   --lens: radial-gradient(circle closest-side, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0.28) 52%, rgba(11, 36, 18, 0.13) 86%, rgba(11, 36, 18, 0) 100%);
   --dock-h: 62px;
@@ -4194,7 +4206,7 @@ html:is(.admin-mode, .locked) .tx-top { display: none; }
   --press-down: inset 0 1px 2px rgba(90, 50, 0, 0.35), 0 0 0 1px rgba(11, 36, 18, 0.28);
   --soft: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(11, 36, 18, 0.22), 0 2px 0 var(--ledge), 0 5px 8px -5px rgba(6, 34, 14, 0.4);
   --soft-down: inset 0 1px 2px rgba(11, 36, 18, 0.18), 0 0 0 1px rgba(11, 36, 18, 0.22);
-  --in-tray: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(11, 36, 18, 0.1), 0 4px 8px -6px var(--cast);
+  --in-tray: inset 0 1px 0 var(--origin), 0 0 0 1px rgba(11, 36, 18, 0.1), 0 4px 8px -6px var(--cast);
   --chrome-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 :root[data-theme='dark'] {
@@ -4279,7 +4291,7 @@ h2, .sec-title, .team-name, .mu-team .tn { letter-spacing: -0.005em; }
       number inside. Lime for everyone, yellow for you; the arc draws in when its card arrives.
    Islands and ring discs are pure black (--island) on purpose: the contrast against the soft sky is the point. */
 :root {
-  --island: #030904;
+  --island: var(--void);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 

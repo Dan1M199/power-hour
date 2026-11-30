@@ -8,8 +8,8 @@ import { MEMBERS, photoUrl } from '../../lib/members.js';
 
 const W = 720, PAD = 28, SCALE = 2;
 const C = {
-  board: '#0D2415', slabBoard: '#040F07', chalk: '#FDFEFB', amber: '#F9B000', gold: '#B67800', yellow: '#FFE01A', pop: '#FF0080',
-  grass: '#3E9F46', stripe: '#359A3F', slab: '#1D5F28', face: '#F7FAF3', well: '#E6EEDC', ink: '#0B2412', ink3: '#47604C',
+  board: '#0D2415', slabBoard: '#070707', chalk: '#F7F8F6', amber: '#F69511', gold: '#B67800', yellow: '#F7E257', pop: '#FF0080',
+  grass: '#3E9F46', stripe: '#359A3F', slab: '#1D5F28', face: '#F7F8F6', well: '#E6EEDC', ink: '#0B2412', ink3: '#47604C',
   good: '#28702C', bad: '#C62828', line: '#BFD2AE',
 };
 const FONT = "'Albert Sans', 'Segoe UI', system-ui, sans-serif";

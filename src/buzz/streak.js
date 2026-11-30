@@ -33,7 +33,7 @@ export function streakNote({ delay = 900 } = {}) {
 // confetti in the field's colours, falling from the island; transform and opacity only
 function confetti() {
   if (calm()) return;
-  const COLORS = ['#FFE01A', '#F9B000', '#BFD02A', '#3E9F46', '#8ED6F8', '#FFFFFF'];
+  const COLORS = ['#F7E257', '#F69511', '#BFD02A', '#3E9F46', '#6FEEFA', '#F7F8F6'];
   const box = document.createElement('div');
   box.className = 'bz-confetti';
   box.setAttribute('aria-hidden', 'true');
