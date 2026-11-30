@@ -10,3 +10,9 @@ dist/
 .impeccable/live/inject-journal.json
 # local preview server settings for the desktop app
 .claude/
+
+# local design tools
+.agents/
+.hallmark/
+.impeccable/review/
+skills-lock.json
