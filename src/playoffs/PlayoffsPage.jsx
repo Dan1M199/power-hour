@@ -91,7 +91,7 @@ function Road({ D, P, rid, me, h, open, onOpen, roadRef }) {
   );
 }
 
-// the six by how strong they project over the playoff weeks left, with their title odds
+// the six by how strong they project over the playoff games they have left, with their title odds
 function Strength({ D, P, sel, me, onPick, h }) {
   const rows = [...P.field].sort((a, b) => P.strengthRank[a] - P.strengthRank[b]);
   const vals = rows.map((rid) => P.strength[rid]);
@@ -104,7 +104,7 @@ function Strength({ D, P, sel, me, onPick, h }) {
         return (
           <li key={rid}>
             <button type="button" className={`po-str-row${sel === rid ? ' on' : ''}${me === rid ? ' mine' : ''}${r.alive ? '' : ' out'}`} aria-pressed={sel === rid} onClick={() => onPick(rid, true)}
-              data-tip={`${t.name}: projects ${h.f1(P.strength[rid])} a week over the playoff weeks left, ${r.alive ? `${(r.champ * 100).toFixed(1)}% to win the title` : 'out of the playoffs'}`}>
+              data-tip={`${t.name}: projects ${h.f1(P.strength[rid])} a week over its playoff games left, ${r.alive ? `${(r.champ * 100).toFixed(1)}% to win the title` : 'out of the playoffs'}`}>
               <span className="po-rk">{P.strengthRank[rid]}</span>
               <TeamAvatar t={t} cls="po-av" />
               <span className="po-sn"><b>{t.name}</b><small>{`${h.ordinal(r.seed)} seed`}</small></span>
@@ -114,7 +114,7 @@ function Strength({ D, P, sel, me, onPick, h }) {
           </li>
         );
       })}</ol>
-      <p className="po-note">Strength is each team's projected points a week over the playoff weeks still to play: its best lineup from the rest-of-season projections, blended with what it has scored, the same as the playoff odds. Title odds are its chance to win it all in 20,000 playouts of the bracket, with the fair sportsbook price under them.</p>
+      <p className="po-note">Strength is each team's projected points a week over the playoff games it still has to play (the 1 and 2 seeds skip their bye week): its best lineup from the rest-of-season projections, blended with what it has scored, the same as the playoff odds. Title odds are its chance to win it all in 20,000 playouts of the bracket, with the fair sportsbook price under them.</p>
     </div>
   );
 }

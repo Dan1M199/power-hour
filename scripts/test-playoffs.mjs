@@ -56,5 +56,15 @@ const league = (file) => {
   ok(P.byId.s1.pA != null && P.byId.s1.status == null, 'the semifinal has odds, no result');
 }
 
+// ---- the bye week isn't the bye teams' ----
+{
+  const D = league('playoffs.json'), seeds = playoffPicture(D).seeds;
+  const one = D.byRid[seeds[0]], three = D.byRid[seeds[2]];
+  one.muWeek[15] = 999; three.muWeek[15] = 999; // a wild week 15 for the 1 seed (resting) and the 3 seed (playing)
+  const P = playoffPicture(D);
+  ok(near(P.strength[seeds[0]], (one.muWeek[16] + one.muWeek[17]) / 2, 1e-9), "the 1 seed's strength leaves out its bye week");
+  ok(near(P.strength[seeds[2]], (999 + three.muWeek[16] + three.muWeek[17]) / 3, 1e-9), "the 3 seed's strength counts week 15, which it plays");
+}
+
 console.log(fails ? `\n${fails} failed` : '\nall passed');
 process.exitCode = fails ? 1 : 0;
