@@ -6181,3 +6181,25 @@ button.po-team:focus-visible, .po-str-row:focus-visible, .po-tb-row summary:focu
   .po-bracket.tall .po-team { padding-inline: 3px 5px; gap: 3px; }
   .po-bracket.tall .po-cap { padding-inline: 3px; }
 }
+
+/* Round-specific scouting inside the team road and the eliminated teams' rows. */
+.po-scout { display: grid; gap: 10px; max-width: 640px; margin-inline: auto; padding: 16px 0 4px; border-top: 1px solid var(--line); }
+.po-scout h3 { margin: 0; font: 850 26px/1.05 var(--display); }
+.po-scout p, .po-scout small { margin: 0; color: var(--ink-2); font: 500 14px/1.42 var(--body); overflow-wrap: anywhere; }
+.po-scout small { font-size: 12px; color: var(--ink-3); }
+.po-scout b { color: var(--ink); }
+.po-scenarios { display: flex; gap: 8px; }
+.po-scenarios button { flex: 1; min-height: 44px; background: var(--tile); border: 0; border-radius: 24px; color: var(--ink); font: 700 14px var(--body); cursor: pointer; }
+.po-scenarios button[aria-pressed=true] { background: var(--amber); color: var(--ink-day); box-shadow: var(--foil-edge); }
+.po-forecast { display: grid; gap: 10px; margin-bottom: 4px; }
+.po-score { display: grid; grid-template-columns: 1fr 1.35fr 1fr; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 18px; background: var(--board); color: var(--chalk); text-align: center; font: 700 13px var(--body); }
+.po-score b { display: block; color: inherit; font: 850 30px/1.1 var(--display); }
+.po-score strong { color: var(--photon); font: 800 19px/1.1 var(--display); text-wrap: balance; }
+.po-outcomes { display: grid; gap: 8px; }
+.po-outcomes div { display: grid; grid-template-columns: 100px 1fr 40px; align-items: center; gap: 6px; font: 600 13px/1.3 var(--body); }
+.po-outcomes b { text-align: right; }
+.po-outcomes i { height: 10px; display: block; border-radius: 8px; background: var(--tile); }
+.po-outcomes i i { background: var(--grass-2); }
+.po-outcomes .likely i i { background: var(--amber); }
+.po-outcomes .likely { font-weight: 700; }
+.po-tb-row .po-scout { padding-inline: 8px; }

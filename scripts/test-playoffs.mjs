@@ -2,6 +2,7 @@
 // nothing played) and demo/playoffs2.json (week 15 scored). Rebuild them with scripts/build-playoffs-demo.mjs.
 import { readFileSync } from 'node:fs';
 import { computeLeague } from '../lib/engine.js';
+import { playoffReport } from '../lib/playoffReport.js';
 import { playoffPicture } from '../lib/playoffs.js';
 
 let fails = 0;
@@ -40,6 +41,15 @@ const league = (file) => {
   }
   ok(new Set(Object.values(P.strengthRank)).size === 6, 'strength ranks 1 to 6');
   ok(P.toilet.map((t) => t.rank).join() === '1,2,3,4,5,6' && P.toilet.every((t, i, a) => !i || D.byRid[a[i - 1].rid].score >= D.byRid[t.rid].score), 'toilet bowl ranked by power score');
+  for (const rid of P.field) {
+    const report = playoffReport(D, P, D.byRid[rid]);
+    const bye = P.seedOf[rid] <= 2;
+    ok(report.next.week === (bye ? 16 : 15) && report.matchups.length === (bye ? 2 : 1), `${name(rid)}: scouts the next actual round`);
+    ok(near(report.exits.reduce((sum, x) => sum + x.p, 0), 1, 1e-9), 'finish probabilities cover the bracket');
+    ok(near(report.titleIfWin * report.next.win, P.roads[rid].champ, 1e-9), 'conditional title odds reconcile');
+    ok(report.matchups.every((m) => m.keys.edges.length && m.keys.depth?.drop > 0), 'position edges and replacement cost');
+  }
+  ok(playoffReport(D, P, D.byRid[P.seeds[6]]).cut.rid === P.seeds[5], 'outside teams compare to the actual cutoff');
   const again = playoffPicture(D);
   ok(JSON.stringify(again.roads) === JSON.stringify(P.roads), 'deterministic');
 }
@@ -50,6 +60,9 @@ const league = (file) => {
   ok(P.byId.q1.status === 'final' && P.byId.q2.status === 'final', 'wild card games read as final');
   const w = P.byId.q1.winner, l = P.byId.q1.a.rid === w ? P.byId.q1.b.rid : P.byId.q1.a.rid;
   ok(P.byId.s1.b.rid === w, 'the 4/5 winner moves into the 1 seed\'s semifinal');
+  const recap = playoffReport(D, P, D.byRid[l]);
+  ok(!recap.next && recap.last.lost, 'eliminated team gets a recap without predictions');
+  ok(playoffReport(D, P, D.byRid[w]).matchups.length === 1, 'winner gets a confirmed semifinal matchup');
   ok(P.roads[l].champ === 0 && !P.roads[l].alive, 'the loser is out');
   ok(P.roads[w].steps[0].win === 1 && P.roads[w].semi === 1, 'the winner is through for sure');
   ok(near(P.field.reduce((a, rid) => a + P.roads[rid].champ, 0), 1, 1e-9), 'title odds still add up to 1');

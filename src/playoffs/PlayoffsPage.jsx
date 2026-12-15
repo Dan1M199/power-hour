@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { playoffPicture, favourite } from '../../lib/playoffs.js';
 import { ChampTag, Headshot, TeamAvatar, Xp } from '../shared.jsx';
 import { Carousel } from '../hero/Carousel.jsx';
-import { Report } from '../rankings/Report.jsx';
+import { PlayoffReport } from './PlayoffReport.jsx';
 import { TitlePoll } from '../hero/TitlePoll.jsx';
 import { PlayoffBoard } from './PlayoffBoard.jsx';
 import { Bracket, useWide } from './Bracket.jsx';
@@ -116,7 +116,7 @@ function Road({ D, P, rid, me, h, open, onOpen, roadRef }) {
       <ol className="po-steps">{r.steps.map((s, i) => <Step key={s.round} D={D} s={s} h={h} last={i === 2} />)}</ol>
       <details className="po-report" open={open} onToggle={(e) => onOpen(e.currentTarget.open)}>
         <summary><span>Scouting report</span><Xp /></summary>
-        {open ? <div className="po-report-body"><Report D={D} t={t} h={h} /></div> : null}
+        {open ? <div className="po-report-body"><PlayoffReport key={t.rid} P={P} D={D} t={t} h={h} /></div> : null}
       </details>
     </section>
   );
@@ -210,7 +210,7 @@ function Toilet({ D, P, me, h }) {
                 <span className="po-tb-score"><b>{t.score.toFixed(1)}</b><small>power score</small></span>
                 <Xp />
               </summary>
-              {open.has(x.rid) ? <div className="po-report-body"><Report D={D} t={t} h={h} /></div> : null}
+              {open.has(x.rid) ? <div className="po-report-body"><PlayoffReport key={t.rid} P={P} D={D} t={t} h={h} /></div> : null}
             </details>
           </li>
         );
