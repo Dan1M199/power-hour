@@ -141,8 +141,10 @@ function asFinal(raw, mode, pre = computeLeague({ ...leagueInput(raw).input, sim
 }
 
 async function load() {
-  const demo = new URLSearchParams(location.search).has('demo') || window.__DEMO__;
-  RAW = window.__DEMO__ || (demo ? await getJSON('demo/demo.json') : await loadLive());
+  const q = new URLSearchParams(location.search), demo = q.has('demo') || window.__DEMO__;
+  // ?demo=playoffs (or playoffs2, week 15 scored): the demo played out to the bracket (scripts/build-playoffs-demo.mjs)
+  const file = /^playoffs2?$/.test(q.get('demo') || '') ? q.get('demo') : 'demo';
+  RAW = window.__DEMO__ || (demo ? await getJSON(`demo/${file}.json`) : await loadLive());
   RAW.isDemo = !!demo;
   build(RAW);
   // once every game of the week is final the new rankings are what everyone sees, straight away: they depend only on
@@ -316,7 +318,7 @@ const updatedText = () => {
 // Every page is React (src/), put up by route() below with the props worked out here; the hero (headline carousel and
 // page head, src/hero) is shared by the power rankings and the Live page.
 function rankingsProps() {
-  // while a week is being played the headlines move to the Live tab and these ranks hold until the week is final
+  // the Playoff Hour: while a week is being played the headlines move to the Live tab; the bracket stays up
   const held = !!DATA.liveMode;
   return {
     held, car: held ? null : carouselProps(), rosError: DATA.rosError || null, calm: calm(),
@@ -950,7 +952,7 @@ const reactHelpers = () => ({
 // or as soon as a finger or the mouse heads for a tab (prefetchPages), so changing tab stays instant.
 const LOADERS = {
   live: () => import('./src/live/LivePage.jsx').then((m) => m.LivePage),
-  rankings: () => import('./src/rankings/RankingsPage.jsx').then((m) => m.RankingsPage),
+  rankings: () => import('./src/playoffs/PlayoffsPage.jsx').then((m) => m.PlayoffsPage), // the Playoff Hour (Dec 15)
   wire: () => import('./src/wire/WirePage.jsx').then((m) => m.WirePage),
   matchups: () => import('./src/games/GamesPage.jsx').then((m) => m.GamesPage),
   admin: () => import('./src/admin/AdminShell.jsx').then((m) => m.AdminShell),
@@ -1376,7 +1378,7 @@ async function main() {
   const ed = DATA.teams.find((t) => t.owner === EDITOR.user);
   if (ed && faceSrc(ed)) {
     const mh = $('#masthead');
-    mh.innerHTML = `<img src="${faceSrc(ed)}" alt="" width="44" height="44"><span>The Power Hour is put together by <b>${esc(EDITOR.name)}</b>, whose own lineup mistakes are always front-page news.</span>`;
+    mh.innerHTML = `<img src="${faceSrc(ed)}" alt="" width="44" height="44"><span>The Playoff Hour is put together by <b>${esc(EDITOR.name)}</b>, whose own lineup mistakes are always front-page news.</span>`;
     mh.hidden = false;
   }
   const champ = DATA.teams.find(isChamp);

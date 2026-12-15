@@ -5766,3 +5766,194 @@ main:has(> #loading) + .footer { display: none; }
   :root, :root[data-theme] { --lg-regular: var(--header); --lg-smoke: var(--board); --lg-mine: var(--mine-bg); }
   :is(.bz-install, .wi-changes, .me-panel, .pth-bar, .tx-hello, .tip, .car-nav) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+
+/* ==========================================================================================================================
+   The Playoff Hour (Dec 15, Dan's request): the front page from week 15, src/playoffs. The bracket is chalked on the
+   field with the championship at midfield: team cards on the grass, chalk lines between them (one SVG, measured from
+   the cards), the picked team's road in amber. Then its road as three steps, how the six stack up beside the
+   headlines, and the second half: the toilet bowl, on a mud tray of its own.
+   ========================================================================================================================== */
+.po-head { margin-bottom: 30px; }
+
+/* --- the bracket --- */
+.po-bracket { position: relative; margin: 0 0 34px; }
+.po-rounds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 34px; margin: 0 0 18px; }
+.po-rounds span { justify-self: center; padding: 7px 14px 6px; border-radius: 999px; font: 800 15px/1 var(--display); color: var(--ink); background-color: var(--paper); box-shadow: 0 2px 0 var(--ledge); }
+.po-grid { position: relative; display: grid; isolation: isolate; }
+.po-bracket.wide .po-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-areas: 'b1 s1 f s2 b2' 'q1 s1 f s2 q2'; column-gap: 34px; row-gap: 30px; align-items: center; padding: 26px 0 8px; }
+.po-bracket.tall .po-grid { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); grid-template-areas: 'b1 q1' 's1 s1' 'f f' 's2 s2' 'b2 q2'; column-gap: 12px; row-gap: 52px; align-items: end; max-width: 620px; margin-inline: auto; padding: 22px 0 6px; }
+.po-bracket.tall :is(.po-s1, .po-s2, .po-f) { justify-self: center; width: min(100%, 340px); }
+.po-bracket.tall .po-s2, .po-bracket.tall .po-b2, .po-bracket.tall .po-q2 { align-self: start; }
+/* the halfway line and the centre circle: the final sits at midfield */
+.po-grid::before { content: ''; position: absolute; z-index: -2; background: color-mix(in srgb, var(--chalk) 55%, transparent); }
+.po-bracket.wide .po-grid::before { left: calc(50% - 1.5px); top: 0; bottom: 0; width: 3px; }
+.po-bracket.tall .po-grid::before { top: calc(50% - 1.5px); left: -12px; right: -12px; height: 3px; }
+.po-f::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 300px; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
+  border: 3px solid color-mix(in srgb, var(--chalk) 55%, transparent); pointer-events: none; }
+.po-bracket.tall .po-f::before { width: min(108vw, 400px); }
+
+.po-lines { position: absolute; inset: 0; z-index: -1; overflow: visible; pointer-events: none; }
+.po-lines path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.po-lines .chalk { stroke: color-mix(in srgb, var(--chalk) 88%, transparent); stroke-width: 3; }
+.po-lines .lit .case { stroke: var(--outline-day); stroke-width: 9; }
+.po-lines .lit .glow { stroke: var(--amber); stroke-width: 5; }
+@media (prefers-reduced-motion: no-preference) {
+  .po-lines .lit .glow { stroke-dasharray: 1; animation: po-draw 520ms var(--ease-out) both; }
+  .po-lines .lit .case { animation: po-fade 520ms var(--ease-out) both; }
+}
+@keyframes po-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes po-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.po-node { position: relative; display: grid; gap: 4px; padding: 8px; border-radius: 26px; background-color: var(--face);
+  box-shadow: 0 0 0 1.5px var(--outline), 0 5px 0 1.5px var(--ledge), 0 14px 20px -10px var(--cast); }
+.po-node.lit { box-shadow: 0 0 0 3px var(--amber), 0 6px 0 3px var(--ledge-gold), 0 14px 20px -10px var(--cast); }
+.po-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 2px 8px 3px; font: 600 12px/1.2 var(--body); color: var(--ink-3); }
+.po-cap b { font: 800 15px/1 var(--display); color: var(--ink); }
+.po-cap .live { color: var(--flag); font-weight: 800; }
+.po-team { display: grid; grid-template-columns: 26px 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0;
+  padding: 6px 12px 6px 6px; border: 0; border-radius: 999px; font: inherit; text-align: left; color: var(--ink); background-color: var(--tile); box-shadow: var(--tray-edge);
+  cursor: pointer; touch-action: manipulation; transition: background-color 160ms var(--ease-out); }
+@media (hover: hover) { button.po-team:hover { background-color: var(--tile-2); } }
+button.po-team:focus-visible, .po-str-row:focus-visible, .po-tb-row summary:focus-visible, .po-report summary:focus-visible { outline: 3px solid var(--vector); outline-offset: 2px; }
+.po-team.mine { background-color: var(--mine-bg); box-shadow: inset 0 0 0 2px var(--mine-edge); }
+.po-team.on { background-color: var(--amber); box-shadow: inset 0 0 0 2px var(--outline-day); }
+.po-team.lost { opacity: 0.5; }
+.po-team.won .po-val { color: var(--good); }
+.po-seed { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 800 15px/1 var(--display); color: var(--chalk); background-color: var(--board); }
+.po-av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--tile-2); }
+.po-av.ph { display: grid; place-items: center; font: 800 13px/1 var(--display); color: var(--ink-day); background: var(--lime); }
+.po-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font: 700 14px/1.15 var(--body); }
+.po-val { font: 800 17px/1 var(--display); font-variant-numeric: tabular-nums; }
+.po-team.tbd { grid-template-columns: 26px auto minmax(0, 1fr); background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 22%, transparent); cursor: default; }
+.po-team.tbd .po-seed { color: var(--ink-3); background-color: var(--tile); }
+.po-team.tbd .po-name { font-weight: 600; color: var(--ink-2); }
+.po-stack { display: flex; }
+.po-stack .po-av { width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--face); }
+.po-stack .po-av + .po-av { margin-left: -9px; }
+.po-reach { position: absolute; left: 50%; bottom: calc(100% + 7px); translate: -50% 0; padding: 5px 11px 4px; border-radius: 999px; white-space: nowrap;
+  font: 800 12px/1 var(--body); color: var(--ink-day); background-color: var(--amber); box-shadow: 0 0 0 1.5px var(--outline-day), 0 3px 0 1.5px var(--ledge-gold); }
+/* the final: the trophy pokes out of the card's top */
+.po-f { padding-top: 34px; box-shadow: 0 0 0 3px var(--ledge-gold), 0 7px 0 3px var(--ledge-gold), 0 18px 26px -10px var(--cast); }
+.po-f.lit { box-shadow: 0 0 0 3px var(--amber), 0 7px 0 3px var(--ledge-gold), 0 18px 26px -10px var(--cast); }
+.po-cup { position: absolute; left: 50%; top: -30px; width: 58px; height: 58px; translate: -50% 0; }
+.po-cup path { fill: var(--amber); stroke: var(--outline-day); stroke-width: 2.2; stroke-linejoin: round; }
+.po-f .po-reach { bottom: calc(100% + 34px); }
+.po-champ { margin: 6px 8px 2px; font: 800 18px/1.1 var(--display); text-align: center; }
+
+/* --- the picked team's road --- */
+.po-road { margin: 0 auto 46px; padding: 22px; border-radius: var(--r-lg); max-width: 1100px; }
+.po-road.mine { --ring-w: 4px; }
+.po-road-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.po-face { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--face), 0 0 0 5px var(--outline); }
+.po-who h2 { margin: 0; font: 800 15px/1 var(--body); color: var(--ink-3); }
+.po-tn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 0; }
+.po-tn b { font: 900 clamp(26px, 3.4vw, 38px)/0.95 var(--display); text-wrap: balance; }
+.po-sub { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.po-title-odds { display: grid; justify-items: end; text-align: right; }
+.po-title-odds b { font: 900 clamp(48px, 6vw, 76px)/0.85 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.po-title-odds small { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+.po-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.po-step { position: relative; display: grid; align-content: start; gap: 5px; padding: 14px 16px 16px; border-radius: 22px; background-color: var(--tile); box-shadow: var(--tray-edge); }
+.po-step + .po-step::before { content: ''; position: absolute; left: -12px; top: 30px; width: 12px; height: 3px; background: var(--outline); }
+.po-wk { width: fit-content; padding: 4px 9px 3px; border-radius: 999px; font: 800 13px/1 var(--display); color: var(--chalk); background-color: var(--board); }
+.po-rn { font: 600 12.5px/1.2 var(--body); color: var(--ink-3); }
+.po-st { font: 800 21px/1.05 var(--display); text-wrap: balance; }
+.po-ln { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.po-step.won .po-st { color: var(--good); }
+.po-step.lost .po-st { color: var(--bad); }
+.po-step.live { box-shadow: var(--tray-edge), inset 0 0 0 2px var(--flag); }
+.po-step.gone { opacity: 0.55; }
+.po-report { margin-top: 16px; }
+.po-report summary, .po-tb-row summary { list-style: none; cursor: pointer; }
+.po-report summary::-webkit-details-marker, .po-tb-row summary::-webkit-details-marker { display: none; }
+.po-report summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 18px; border-radius: 999px;
+  font: 800 14px/1 var(--body); color: var(--ink); background-color: var(--paper); box-shadow: var(--soft); }
+.po-report[open] .xp, .po-tb-row details[open] .xp { rotate: 180deg; }
+.po-report-body { margin-top: 16px; }
+
+/* --- the headlines beside how the six stack up --- */
+.po-mid { display: grid; grid-template-columns: minmax(0, 580px) minmax(0, 1fr); gap: 24px 40px; align-items: start; margin: 0 0 56px; }
+.po-mid.solo { grid-template-columns: minmax(0, 760px); justify-content: center; }
+.po-side .sec-title { margin-bottom: 16px; }
+.po-str { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.po-str-row { display: grid; grid-template-columns: 30px 36px minmax(0, 1fr) minmax(80px, 32%) 50px; align-items: center; gap: 10px; width: 100%; min-height: 56px;
+  padding: 8px 16px 8px 10px; border: 0; border-radius: 999px; font: inherit; text-align: left; color: var(--ink); background-color: var(--face); box-shadow: var(--soft);
+  cursor: pointer; touch-action: manipulation; }
+.po-str-row.mine { background-color: var(--mine-bg); }
+.po-str-row.on { background-color: var(--amber); }
+.po-str-row.out { opacity: 0.55; }
+.po-str-row .po-av { width: 36px; height: 36px; }
+.po-rk { font: 900 28px/0.9 var(--display); text-align: center; }
+.po-sn { display: grid; min-width: 0; }
+.po-sn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.2 var(--body); }
+.po-sn small { font-size: 12px; color: var(--ink-3); }
+.po-bar { position: relative; height: 22px; }
+.po-bar i { position: absolute; left: 0; top: 6px; height: 10px; width: calc((100% - 44px) * var(--f)); border-radius: 999px; background-color: var(--grass); box-shadow: inset 0 0 0 1.5px var(--outline); }
+.po-bar em { position: absolute; right: 0; top: 2px; font: 700 14px/1.2 var(--body); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.po-str-row.on .po-bar i { background-color: var(--board); }
+.po-odds { font: 800 19px/1 var(--display); text-align: right; font-variant-numeric: tabular-nums; }
+.po-note { margin: 14px 0 0; padding: 14px 18px; border-radius: 22px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); background-color: var(--paper); box-shadow: 0 2px 0 var(--ledge); }
+
+/* --- the second half: the toilet bowl --- */
+.po-toilet { --mud: var(--tone-orange-31); --mud-2: var(--tone-orange-20); margin: 0 0 40px; }
+.po-half { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; }
+.po-half::before, .po-half::after { content: ''; flex: 1; height: 3px; background: color-mix(in srgb, var(--chalk) 75%, transparent); }
+.po-half span { padding: 8px 18px 7px; border-radius: 999px; font: 900 20px/1 var(--display); color: var(--chalk); background-color: var(--board); box-shadow: 0 3px 0 var(--ledge); }
+.po-toilet-head { max-width: 760px; margin: 0 auto 18px; padding: 18px 22px; border-radius: 28px; color: var(--chalk); background-color: var(--mud); box-shadow: 0 5px 0 var(--mud-2); }
+.po-toilet-head h2 { margin: 0; font: 900 clamp(34px, 4.6vw, 52px)/0.9 var(--display); }
+.po-toilet-head p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; color: color-mix(in srgb, var(--chalk) 88%, transparent); }
+.po-tb { display: grid; gap: 12px; max-width: 760px; margin: 0 auto; padding: 0; list-style: none; }
+.po-tb-row details { border-radius: 30px; background-color: var(--face); box-shadow: 0 0 0 1.5px var(--outline), 0 5px 0 1.5px var(--mud-2), 0 12px 18px -10px var(--cast); }
+.po-tb-row details[open] { padding-bottom: 16px; }
+.po-tb-row .po-report-body { margin: 4px 16px 0; }
+.po-tb-row summary { display: grid; grid-template-columns: 40px 40px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px 10px 12px; border-radius: 30px; }
+.po-tb-row.mine summary { background-color: var(--mine-bg); box-shadow: inset 0 0 0 2px var(--mine-edge); }
+.po-tb-row.last details { box-shadow: 0 0 0 2px var(--flag), 0 5px 0 2px var(--mud-2), 0 12px 18px -10px var(--cast); }
+.po-tb-rk { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font: 900 24px/1 var(--display); color: var(--chalk); background-color: var(--mud); }
+.po-tb-row .po-av { width: 40px; height: 40px; }
+.po-tb-who { display: grid; justify-items: start; gap: 3px; min-width: 0; }
+.po-tb-who b { display: flex; align-items: center; gap: 8px; max-width: 100%; font: 700 16px/1.2 var(--body); }
+.po-tb-who small { font-size: 12.5px; color: var(--ink-3); }
+.po-fact { font-size: 12.5px; font-weight: 700; color: var(--tone-orange-30); }
+.po-tb-score { display: grid; justify-items: end; }
+.po-tb-score b { font: 900 26px/0.9 var(--display); font-variant-numeric: tabular-nums; }
+.po-tb-score small { font-size: 11.5px; color: var(--ink-3); }
+
+/* night game: words on the bright fills keep the day's dark ink */
+:root[data-theme='dark'] :is(.po-team.on, .po-team.mine, .po-str-row.on, .po-str-row.mine, .po-tb-row.mine summary) {
+  --ink: var(--ink-day); --ink-2: var(--tone-green-24); --ink-3: var(--tone-green-33); --good: var(--tone-green-30-2);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .po-fact { color: var(--amber); }
+
+@media (max-width: 1099px) {
+  .po-mid { grid-template-columns: minmax(0, 1fr); }
+  .po-mid > .lead-car { max-width: 620px; width: 100%; justify-self: center; }
+  .po-side { max-width: 620px; width: 100%; justify-self: center; }
+}
+@media (max-width: 760px) {
+  .po-road { padding: 18px 14px 16px; border-radius: 30px; }
+  .po-road-top { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .po-face { width: 56px; height: 56px; }
+  .po-title-odds { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; justify-items: start; gap: 10px; text-align: left; }
+  .po-title-odds small { margin: 0; }
+  .po-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .po-step + .po-step::before { left: 30px; top: -10px; width: 3px; height: 10px; }
+  .po-team { grid-template-columns: 24px 28px minmax(0, 1fr) auto; gap: 6px; padding-right: 10px; }
+  .po-av { width: 28px; height: 28px; }
+  .po-name { font-size: 13.5px; }
+  .po-str-row { grid-template-columns: 24px 32px minmax(0, 1fr) 46px; padding-right: 14px; }
+  .po-str-row .po-bar { grid-column: 3 / 4; grid-row: 2; height: 16px; margin-top: -2px; }
+  .po-str-row .po-bar i { top: 4px; height: 8px; }
+  .po-str-row .po-bar em { top: 0; font-size: 12.5px; }
+  .po-str-row { grid-template-rows: auto auto; border-radius: 28px; }
+  .po-str-row :is(.po-rk, .po-av, .po-odds) { grid-row: 1 / span 2; }
+  .po-tb-row summary { grid-template-columns: 32px 34px minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; }
+  .po-tb-row summary .xp { display: none; }
+  .po-tb-rk { width: 32px; height: 32px; font-size: 20px; }
+  .po-tb-row .po-av { width: 34px; height: 34px; }
+  .po-tb-row .po-report-body { margin: 4px 8px 0; }
+}
+/* the tall bracket's bye cards are narrow: the name gets the room, the record is in the road panel */
+.po-bracket.tall .po-bye .po-val { display: none; }
+.po-bracket.tall .po-bye .po-team { grid-template-columns: 24px 28px minmax(0, 1fr); }

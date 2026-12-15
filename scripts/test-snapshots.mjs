@@ -1,7 +1,7 @@
 // Sleeper is read on schedule only: counts Sleeper calls through api/league.js and api/ros.js against an in-memory
 // stand-in for the Upstash store, across a "deploy" (fresh CDN, same store), odd keys, simultaneous first visitors
 // and a ranking-site outage.
-import league from '../api/league.js';
+import league, { snapshot } from '../api/league.js';
 import ros, { ROS_SHAPE } from '../api/ros.js';
 import { leagueKey, morningKey } from '../lib/newsclock.js';
 
@@ -17,7 +17,7 @@ const redisCmd = ([cmd, k, ...a]) => {
     default: throw new Error(`unmocked ${cmd}`);
   }
 };
-let sleeperCalls = 0, playersCalls = 0, scrapes = 0, dsDown = false;
+let sleeperCalls = 0, playersCalls = 0, scrapes = 0, dsDown = false, leg = 7, asked = [];
 globalThis.fetch = async (u, opts = {}) => {
   const ok = (json, text = '') => ({ ok: true, status: 200, json: async () => json, text: async () => text });
   if (u.endsWith('/pipeline')) return ok(JSON.parse(opts.body).map((c) => ({ result: redisCmd(c) })));
@@ -25,8 +25,10 @@ globalThis.fetch = async (u, opts = {}) => {
     sleeperCalls++;
     await new Promise((r) => setTimeout(r, 30)); // a slow upstream, so simultaneous visitors overlap
     if (u.endsWith('/players/nfl')) { playersCalls++; return ok({ 4046: { full_name: 'Patrick Mahomes', first_name: 'Patrick', last_name: 'Mahomes', position: 'QB', team: 'KC', active: true, age: 31 } }); }
-    if (u.endsWith('/state/nfl')) return ok({ week: 7, leg: 7 });
-    if (/\/league\/\d+$/.test(u)) return ok({ settings: { playoff_week_start: 15 } });
+    if (u.endsWith('/state/nfl')) return ok({ week: leg, leg });
+    if (/\/league\/\d+$/.test(u)) return ok({ settings: { playoff_week_start: 15, playoff_teams: 6 } });
+    const m = u.match(/\/matchups\/(\d+)$/);
+    if (m) asked.push(Number(m[1]));
     return ok([]);
   }
   scrapes++;
@@ -79,3 +81,10 @@ check('...the hourly retry re-scrapes the rankings but reuses the players file',
 for (let i = 0; i < 5; i++) await call(ros, R);
 // two Sleeper reads per morning for ros: the players file and this week's projections (lib/weekly.js), each once
 check('...and after a deploy, zero more players or projections pulls', playersCalls === 1 && sleeperCalls === 2, `${sleeperCalls} Sleeper calls`);
+
+// the playoff weeks (approved by Dan Dec 15): only the ones reached so far, at the same pull
+for (const [wk, last] of [[15, 15], [16, 16], [17, 17], [18, 17]]) {
+  leg = wk; asked = [];
+  const snap = await snapshot();
+  check(`week ${wk}: matchups for weeks 1 to ${last}`, asked.length === last && Math.max(...asked) === last && Object.keys(snap.matchups).length === last, asked.join(','));
+}

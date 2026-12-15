@@ -1,7 +1,7 @@
 {
-  "name": "The Power Hour",
-  "short_name": "Power Hour",
-  "description": "Power rankings, waiver wire and data-nerd stats for the NFL Fantasy Championship league.",
+  "name": "The Playoff Hour",
+  "short_name": "Playoff Hour",
+  "description": "The playoff bracket, title odds, toilet bowl, waiver wire and data-nerd stats for the NFL Fantasy Championship league.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

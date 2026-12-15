@@ -24,7 +24,12 @@ export async function snapshot() {
     getJSON(`/league/${LEAGUE_ID}/rosters`),
   ]);
   const regEnd = (league.settings?.playoff_week_start || 15) - 1;
-  const weeks = Array.from({ length: regEnd }, (_, i) => i + 1);
+  // the regular season, then the playoff weeks reached so far (approved by Dan Dec 15, for the Playoff Hour's bracket):
+  // one more call in week 15, two in week 16, three in week 17, at the same pull times
+  const rounds = { 4: 2, 6: 3, 8: 3 }[league.settings?.playoff_teams] || 3;
+  const leg = state.leg || state.week || 1;
+  const last = Math.max(regEnd, Math.min(regEnd + rounds, leg));
+  const weeks = Array.from({ length: last }, (_, i) => i + 1);
   const txWeeks = Array.from({ length: Math.max(1, Math.min(18, state.leg || state.week || 1)) }, (_, i) => i + 1);
   const [mus, txs] = await Promise.all([
     Promise.all(weeks.map((w) => getJSON(`/league/${LEAGUE_ID}/matchups/${w}`).catch(() => []))),
