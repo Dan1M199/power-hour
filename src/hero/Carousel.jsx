@@ -8,6 +8,7 @@ import { storyKeys } from './storyKeys.js';
 import { useReactions, loadReactions, react } from './reactions.js';
 import { TeamAvatar, Headshot, ChampTag, ChampBadge, WhatIfLink } from '../shared.jsx';
 import { TradeGraphic } from './TradeGraphic.jsx';
+import { TitlePoll } from './TitlePoll.jsx';
 import { Card, useRing } from './Ring.jsx';
 import { doubleTap, fireHeadline } from '../buzz/burst.js';
 
@@ -152,7 +153,7 @@ function Slide({ st, i, n, D, h, groups, runs, date, slideRef, hk, rx, front }) 
       <p className="lead-deck"><Marked text={st.deck} marks={st.mark} /></p>
       {st.cta ? <WhatIfLink cls="on-scene" label={st.cta.label} /> : null}
       {rx.enabled ? <Suspense fallback={<div className="rxn-hold" />}><Reactions hk={hk} label={tickOf(st).hook} rx={rx} react={react} /></Suspense> : null}
-      {st.trade ? <TradeGraphic trade={st.trade} D={D} h={h} /> : <Cast st={st} D={D} h={h} />}
+      {st.poll ? <TitlePoll st={st} D={D} h={h} /> : st.trade ? <TradeGraphic trade={st.trade} D={D} h={h} /> : <Cast st={st} D={D} h={h} />}
     </article>
   );
 }

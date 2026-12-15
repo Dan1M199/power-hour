@@ -5957,3 +5957,135 @@ button.po-team:focus-visible, .po-str-row:focus-visible, .po-tb-row summary:focu
 /* the tall bracket's bye cards are narrow: the name gets the room, the record is in the road panel */
 .po-bracket.tall .po-bye .po-val { display: none; }
 .po-bracket.tall .po-bye .po-team { grid-template-columns: 24px 28px minmax(0, 1fr); }
+
+/* ==========================================================================================================================
+   The Playoff Hour, gold (Dec 15, Dan's request: more playoff-ready, hints of gold, shiny). One foil, built from the
+   palette's ambers, kept for what's special: the week chip, the 1 and 2 seeds, the trophy card, whatever team is picked,
+   the futures prices and your title pick. The trophy card and the futures board catch one slow band of light.
+   ========================================================================================================================== */
+:root {
+  --foil: linear-gradient(115deg, var(--tone-amber-35) 0%, var(--ledge-gold) 16%, var(--photon) 40%, var(--impulse) 60%, var(--ledge-gold) 80%, var(--tone-amber-35) 100%);
+  --foil-gloss: linear-gradient(180deg, color-mix(in srgb, var(--chalk) 55%, transparent) 0%, color-mix(in srgb, var(--chalk) 12%, transparent) 48%, transparent 50%);
+  --foil-ink: var(--tone-amber-24);
+  --foil-edge: 0 0 0 1.5px var(--outline-day), 0 3px 0 1.5px var(--tone-amber-24);
+}
+.foil { background-color: var(--amber); background-image: var(--foil-gloss), var(--foil); color: var(--ink-day); }
+
+/* the week chip in the page head */
+.po-head .page-title .wk { position: relative; overflow: hidden; isolation: isolate; color: var(--ink-day); background-color: var(--amber); background-image: var(--foil-gloss), var(--foil); box-shadow: var(--foil-edge); }
+
+/* the 1 and 2 seeds wear gold */
+.po-bye .po-seed { color: var(--ink-day); background-color: var(--amber); background-image: var(--foil-gloss), var(--foil); box-shadow: 0 0 0 1.5px var(--outline-day); }
+
+/* picked: foil in place of the flat amber */
+.po-team.on, .po-str-row.on, .po-line.on { background-color: var(--amber); background-image: var(--foil-gloss), var(--foil); }
+.po-str-row.on .po-bar i { background-color: var(--foil-ink); }
+
+/* the trophy card: a gold frame and a band of light */
+.po-f { border: 3px solid transparent; padding-top: 32px;
+  background: linear-gradient(var(--face), var(--face)) padding-box, var(--foil) border-box;
+  box-shadow: 0 7px 0 1.5px var(--tone-amber-24), 0 20px 30px -12px var(--cast), 0 0 0 1.5px var(--outline-day); }
+.po-f.lit { box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 55%, transparent), 0 7px 0 1.5px var(--tone-amber-24), 0 20px 30px -12px var(--cast); }
+.po-f .po-cap b { color: var(--foil-ink); }
+:root[data-theme='dark'] .po-f .po-cap b { color: var(--amber); }
+.po-cup path { fill: url(#po-gold); }
+.po-cup .glint { fill: color-mix(in srgb, var(--chalk) 80%, transparent); stroke: none; }
+.po-sheen { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 2; }
+.po-sheen::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--chalk) 55%, transparent) 50%, transparent); translate: -140% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .po-sheen::before { animation: po-sheen 6.5s var(--ease-out) 1.2s infinite; }
+  .po-head .page-title .wk::after { content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--chalk) 60%, transparent) 50%, transparent 70%); translate: -100% 0; animation: po-sheen-chip 6.5s var(--ease-out) 0.6s infinite; }
+}
+@keyframes po-sheen { 0% { translate: -140% 0; } 30%, 100% { translate: 380% 0; } }
+@keyframes po-sheen-chip { 0% { translate: -100% 0; } 30%, 100% { translate: 100% 0; } }
+
+/* the road's title odds in gold */
+.po-title-odds b { background-image: linear-gradient(180deg, var(--tone-amber-35), var(--tone-amber-24)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme='dark'] .po-title-odds b { background-image: linear-gradient(180deg, var(--photon), var(--amber)); }
+.po-road.rim { --ledge-c: var(--tone-amber-35); }
+
+/* --- title odds in the strength list --- */
+.po-str-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 32%) 64px; gap: 10px; padding: 0 16px 8px 86px; font: 700 12px/1.2 var(--body); color: var(--ink); }
+.po-str-head span:first-child { display: none; }
+.po-str-head span:last-child { text-align: right; }
+.po-str-row { grid-template-columns: 30px 36px minmax(0, 1fr) minmax(80px, 32%) 64px; }
+.po-odds { display: grid; justify-items: end; line-height: 1; }
+.po-odds b { font: 800 20px/1 var(--display); font-variant-numeric: tabular-nums; }
+.po-odds small { margin-top: 2px; font: 700 12px/1 var(--body); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* --- championship futures: a sportsbook board, gold-trimmed --- */
+.po-book { position: relative; max-width: 900px; margin: 0 auto 64px; padding: 22px 22px 18px; border-radius: 36px; color: var(--chalk);
+  border: 3px solid transparent; background: linear-gradient(var(--board), var(--board)) padding-box, var(--foil) border-box;
+  box-shadow: 0 7px 0 1.5px var(--tone-amber-24), 0 22px 34px -14px var(--cast); }
+.po-book-head h2 { margin: 0; font: 900 clamp(30px, 4vw, 44px)/0.95 var(--display); background-image: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.po-book-head p { margin: 6px 0 0; max-width: 62ch; font-size: 14px; line-height: 1.45; color: color-mix(in srgb, var(--chalk) 80%, transparent); }
+.po-book-cols, .po-line { display: grid; grid-template-columns: 26px 36px minmax(0, 1fr) 112px 112px; align-items: center; gap: 10px; }
+.po-book-cols { margin: 18px 0 6px; padding: 0 12px; font: 700 12px/1.2 var(--body); color: color-mix(in srgb, var(--chalk) 75%, transparent); }
+.po-book-cols span:first-child { grid-column: 1 / 4; }
+.po-book-cols span:not(:first-child) { text-align: center; }
+.po-book-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.po-line { width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 999px; font: inherit; text-align: left; color: var(--chalk);
+  background-color: color-mix(in srgb, var(--chalk) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chalk) 10%, transparent); cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) { .po-line:hover { background-color: color-mix(in srgb, var(--chalk) 12%, transparent); } }
+.po-line:focus-visible { outline: 3px solid var(--vector); outline-offset: 2px; }
+.po-line .po-seed { color: var(--board); background-color: var(--chalk); }
+.po-line .po-sn small { color: color-mix(in srgb, var(--chalk) 70%, transparent); }
+.po-line.mine { box-shadow: inset 0 0 0 2px var(--yellow); }
+.po-line.on { color: var(--ink-day); box-shadow: inset 0 0 0 2px var(--outline-day); }
+.po-line.on .po-sn small { color: var(--tone-green-24); }
+.po-line.on .po-price:not(.gold) { color: var(--ink-day); background-color: color-mix(in srgb, var(--chalk) 55%, transparent); }
+.po-line.out { opacity: 0.45; }
+.po-price { justify-self: center; min-width: 88px; padding: 8px 12px 7px; border-radius: 999px; text-align: center; font: 800 19px/1 var(--display); font-variant-numeric: tabular-nums;
+  color: var(--chalk); background-color: color-mix(in srgb, var(--chalk) 12%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--chalk) 20%, transparent); }
+.po-price.gold { color: var(--ink-day); background-color: var(--amber); background-image: var(--foil-gloss), var(--foil); box-shadow: var(--foil-edge); }
+.po-line.fav .po-price.gold { box-shadow: var(--foil-edge), 0 0 18px -2px color-mix(in srgb, var(--photon) 70%, transparent); }
+
+/* --- the title poll on the lead headline --- */
+.tp { margin-top: 4px; }
+.tp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-opt { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 7px 14px 7px 8px;
+  overflow: hidden; isolation: isolate; border: 0; border-radius: 999px; font: inherit; text-align: left; color: var(--chalk);
+  background-color: color-mix(in srgb, var(--chalk) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chalk) 16%, transparent); cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) { .tp-opt:not(:disabled):hover { background-color: color-mix(in srgb, var(--chalk) 14%, transparent); } }
+.tp-opt:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.tp-opt:disabled { cursor: default; }
+.tp-opt.out { opacity: 0.45; }
+.tp-av { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--tile-2); }
+.tp-av.ph { display: grid; place-items: center; font: 800 13px/1 var(--display); color: var(--ink-day); background: var(--lime); }
+.tp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.15 var(--body); }
+.tp-num { font: 800 17px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--photon); }
+.tp-fill { position: absolute; inset: 0; z-index: -1; transform-origin: left; scale: var(--s) 1; background-color: color-mix(in srgb, var(--photon) 26%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .tp-fill { animation: tp-grow 600ms var(--ease-out) both; } }
+@keyframes tp-grow { from { scale: 0 1; } }
+.tp-opt.top .tp-fill { background-color: color-mix(in srgb, var(--photon) 38%, transparent); }
+.tp-opt.on { color: var(--ink-day); background-color: var(--amber); background-image: var(--foil-gloss), var(--foil); box-shadow: var(--foil-edge); }
+.tp-opt.on .tp-num { color: var(--ink-day); }
+.tp-opt.on .tp-fill { background-color: color-mix(in srgb, var(--chalk) 35%, transparent); }
+.tp-foot { margin: 10px 2px 0; font-size: 13px; line-height: 1.4; color: color-mix(in srgb, var(--chalk) 78%, transparent); }
+
+:root[data-theme='dark'] :is(.po-head .page-title .wk, .po-bye .po-seed, .po-line.on, .po-price.gold, .tp-opt.on, .po-team.on, .po-str-row.on) {
+  --ink: var(--ink-day); --ink-2: var(--tone-green-24); --ink-3: var(--tone-green-33); color: var(--ink-day);
+}
+
+@media (max-width: 760px) {
+  .po-str-head { grid-template-columns: minmax(0, 1fr) 58px; padding: 0 14px 6px 72px; }
+  .po-str-head span:nth-child(2) { display: none; }
+  .po-str-row { grid-template-columns: 24px 32px minmax(0, 1fr) 58px; }
+  .po-book { padding: 18px 12px 14px; border-radius: 30px; }
+  .po-book-cols, .po-line { grid-template-columns: 24px 30px minmax(0, 1fr) 70px 64px; gap: 6px; }
+  .po-book-cols { padding: 0 8px; font-size: 11.5px; }
+  .po-book-cols span:nth-child(2) { white-space: normal; }
+  .po-line { padding: 8px; }
+  .po-line .po-av { width: 30px; height: 30px; }
+  .po-price { min-width: 0; width: 100%; padding: 7px 4px 6px; font-size: 16px; }
+  .po-line .po-sn b { font-size: 13.5px; }
+  .tp-list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tp-opt { min-height: 44px; }
+}
+@media (max-width: 400px) {
+  .po-book-cols, .po-line { grid-template-columns: 22px minmax(0, 1fr) 66px 58px; }
+  .po-book-cols span:first-child { grid-column: 1 / 3; }
+  .po-line .po-av { display: none; }
+}

@@ -17,7 +17,7 @@ const D = computeLeague(input(raw));
 const T = Object.fromEntries(D.teams.map((t) => [t.rid, t]));
 
 // mulberry32, the engine's generator
-let s = 1415;
+let s = Number(process.argv[process.argv.indexOf('--seed') + 1]) || 28; // --seed n: another played-out season
 const rand = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const gauss = () => { let u = 0, v = 0; while (!u) u = rand(); while (!v) v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const score = (rid, w) => Math.max(55, Math.round(((T[rid].muWeek?.[w] ?? T[rid].projMean) + T[rid].projSd * gauss()) * 100) / 100);

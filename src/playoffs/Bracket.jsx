@@ -166,8 +166,13 @@ export function Bracket({ D, P, me, sel, onPick, h }) {
         {node('s1')}
         <div ref={reg('f')} className={`po-node po-f${road.nodes.has('f') && sel ? ' lit' : ''}`} style={{ gridArea: 'f' }}>
           {reach('f')}
+          <span className="po-sheen" aria-hidden="true" />
           <svg className="po-cup" viewBox="0 0 64 64" aria-hidden="true">
+            <defs><linearGradient id="po-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style={{ stopColor: 'var(--photon)' }} /><stop offset="0.45" style={{ stopColor: 'var(--amber)' }} /><stop offset="1" style={{ stopColor: 'var(--tone-amber-35)' }} />
+            </linearGradient></defs>
             <path d="M18 8h28v6h9v8a11 11 0 0 1-11 11 14 14 0 0 1-8 8v6h9v9H19v-9h9v-6a14 14 0 0 1-8-8A11 11 0 0 1 9 22v-8h9zm0 11h-4v3a5 5 0 0 0 4 5zm28 0v8a5 5 0 0 0 4-5v-3z" />
+            <path className="glint" d="M22 12h4v14a8 8 0 0 1-2 5 10 10 0 0 1-2-6z" />
           </svg>
           <div className="po-cap"><b>Championship</b><span className={f.status === 'live' ? 'live' : ''}>{statusNote(f)}</span></div>
           <div ref={reg('f:a')}>{line(f, 'a', FROM.f.a)}</div>

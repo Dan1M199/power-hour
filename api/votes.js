@@ -14,6 +14,13 @@
 // the morning snapshot shows points on the board, whichever comes first.
 //
 // Matchups come from /api/league, the once-a-morning Sleeper snapshot on the CDN, so voting never calls Sleeper itself.
+//
+// The title poll (Dec 15, Dan's request), on the lead headline in the playoffs: who wins the championship.
+//   GET  /api/votes?poll=title&voter=<id>     -> { poll, season, open, field: [rid], out: [rid], counts: { rid: n }, mine }
+//   POST /api/votes { poll: 'title', pick, voter } -> same shape after recording the pick
+// The field is the six playoff seeds in the stored snapshot (wins, ties as half, then points for, like Sleeper's table);
+// a team the playoff weeks have knocked out can't be picked any more, but the picks it already has stay counted. One
+// pick per device for the season, changeable until the championship week kicks off.
 import { leagueKey } from '../lib/newsclock.js';
 
 import { createHash } from 'node:crypto';
@@ -55,12 +62,48 @@ function kickedOff() {
   return ['Fri', 'Sat', 'Sun', 'Mon'].includes(p.weekday) || (p.weekday === 'Thu' && mins >= 19 * 60 + 15);
 }
 
-// this week's matchups from the morning snapshot: pair keys like "3-8" (lower roster id first) and whether voting is open
-async function week(w, req) {
+async function leagueSnap(req) {
   const proto = req.headers['x-forwarded-proto'] || (String(req.headers.host).startsWith('localhost') ? 'http' : 'https');
   const r = await fetch(`${proto}://${req.headers.host}/api/league?d=${snapKey()}`);
   if (!r.ok) throw new Error(`league snapshot ${r.status}`);
-  const snap = await r.json();
+  return r.json();
+}
+
+// the title poll's field from the snapshot: the playoff seeds, who's out, and whether picks are still taken
+export function titleField(snap) {
+  const set = snap.league?.settings || {};
+  const regEnd = (set.playoff_week_start || 15) - 1, size = set.playoff_teams || 6, lastScored = set.last_scored_leg || 0;
+  const finalWeek = regEnd + ({ 4: 2, 6: 3, 8: 3 }[size] || 3);
+  const pts = (r) => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
+  const wins = (r) => (r.settings?.wins || 0) + 0.5 * (r.settings?.ties || 0);
+  const seeds = [...(snap.rosters || [])].sort((a, b) => wins(b) - wins(a) || pts(b) - pts(a)).map((r) => r.roster_id);
+  const field = seeds.slice(0, size), seedOf = Object.fromEntries(seeds.map((id, i) => [id, i]));
+  const out = new Set();
+  for (let w = regEnd + 1; w <= Math.min(lastScored, finalWeek); w++) {
+    const games = {};
+    for (const m of snap.matchups?.[w] || []) if (field.includes(m.roster_id) && m.matchup_id != null) (games[m.matchup_id] ||= []).push(m);
+    for (const g of Object.values(games)) {
+      if (g.length !== 2) continue;
+      const [a, b] = g, pa = a.custom_points ?? a.points ?? 0, pb = b.custom_points ?? b.points ?? 0;
+      const lose = pa < pb ? a : pb < pa ? b : seedOf[a.roster_id] > seedOf[b.roster_id] ? a : b;
+      out.add(lose.roster_id);
+    }
+  }
+  const week = Number(snap.state?.week) || 0;
+  const open = lastScored >= regEnd && lastScored < finalWeek && !(week >= finalWeek && kickedOff());
+  return { season: String(snap.league?.season || snap.state?.season || ''), field, out: [...out], open };
+}
+const pollKey = (season) => `ph:poll:title:${season}`;
+async function pollTally(f, voter) {
+  const [all] = await redis([['HGETALL', pollKey(f.season)]]);
+  const votes = hgetallToObj(all), counts = Object.fromEntries(f.field.map((rid) => [rid, 0]));
+  for (const pick of Object.values(votes)) if (pick in counts) counts[pick]++;
+  return { enabled: true, poll: 'title', season: f.season, open: f.open, field: f.field, out: f.out, counts, mine: voter && votes[voter] ? Number(votes[voter]) : null };
+}
+
+// this week's matchups from the morning snapshot: pair keys like "3-8" (lower roster id first) and whether voting is open
+async function week(w, req) {
+  const snap = await leagueSnap(req);
   const rows = snap.matchups?.[w] || [];
   const byId = {};
   for (const m of rows) (byId[m.matchup_id] ||= []).push(m.roster_id);
@@ -69,6 +112,10 @@ async function week(w, req) {
   return { pairs, open: Number(w) === Number(snap.state?.week) && !started };
 }
 
+const netOf = (req) => {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+  return createHash('sha256').update(`${process.env.VOTE_SALT || 'power-hour'}:${ip}`).digest('hex').slice(0, 20);
+};
 const key = (w, pair) => `ph:votes:${w}:${pair}`;
 const hgetallToObj = (arr) => {
   const o = {};
@@ -96,6 +143,23 @@ export default async function handler(req, res) {
     return req.method === 'GET' ? res.status(200).json({ enabled: false }) : res.status(503).json({ error: 'Fan voting is not set up yet' });
   }
   try {
+    const body = req.method === 'POST' ? (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}) : null;
+    if ((req.query?.poll ?? body?.poll) === 'title') {
+      const voter = validVoter(req.query?.voter ?? body?.voter) ? (req.query?.voter ?? body?.voter) : null;
+      const f = titleField(await leagueSnap(req));
+      if (req.method === 'GET') return res.status(200).json(await pollTally(f, voter));
+      if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }
+      const pick = Number(body.pick);
+      if (!voter) return res.status(400).json({ error: 'Bad vote' });
+      if (!f.field.includes(pick)) return res.status(400).json({ error: 'That team is not in the playoffs' });
+      if (f.out.includes(pick)) return res.status(400).json({ error: 'That team is already out' });
+      if (!f.open) return res.status(409).json({ error: 'Picks are closed: the championship has kicked off' });
+      const netKey = `ph:pnet:title:${f.season}:${netOf(req)}`;
+      const [already, used] = await redis([['SISMEMBER', netKey, voter], ['SCARD', netKey]]);
+      if (!already && used >= MAX_PER_NETWORK) return res.status(429).json({ error: 'This network has already made a few picks' });
+      await redis([['HSET', pollKey(f.season), voter, String(pick)], ['EXPIRE', pollKey(f.season), TTL], ['SADD', netKey, voter], ['EXPIRE', netKey, TTL]]);
+      return res.status(200).json(await pollTally(f, voter));
+    }
     if (req.method === 'GET') {
       const w = Number(req.query?.week);
       if (!Number.isInteger(w) || w < 1 || w > 18) return res.status(400).json({ error: 'Bad week' });
@@ -104,15 +168,12 @@ export default async function handler(req, res) {
       return res.status(200).json({ enabled: true, week: w, open: wk.open, ...(await tally(w, wk.pairs, voter)) });
     }
     if (req.method === 'POST') {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
       const w = Number(body.week), pair = String(body.pair || ''), pick = String(body.pick || ''), voter = body.voter;
       if (!Number.isInteger(w) || !validVoter(voter)) return res.status(400).json({ error: 'Bad vote' });
       const wk = await week(w, req);
       if (!wk.pairs.includes(pair) || !pair.split('-').includes(pick)) return res.status(400).json({ error: 'That matchup is not on this week' });
       if (!wk.open) return res.status(409).json({ error: 'Voting is closed: this week has kicked off' });
-      const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
-      const net = createHash('sha256').update(`${process.env.VOTE_SALT || 'power-hour'}:${ip}`).digest('hex').slice(0, 20);
-      const netKey = `ph:net:${w}:${pair}:${net}`;
+      const netKey = `ph:net:${w}:${pair}:${netOf(req)}`;
       const [already, used] = await redis([['SISMEMBER', netKey, voter], ['SCARD', netKey]]);
       if (!already && used >= MAX_PER_NETWORK) return res.status(429).json({ error: 'This network has already voted on this matchup a few times' });
       await redis([

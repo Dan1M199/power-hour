@@ -98,6 +98,7 @@ function Strength({ D, P, sel, me, onPick, h }) {
   const lo = Math.min(...vals) - 8, hi = Math.max(...vals);
   return (
     <div className="po-power">
+      <div className="po-str-head" aria-hidden="true"><span>Strength</span><span>Projected points a week</span><span>Title odds</span></div>
       <ol className="po-str">{rows.map((rid) => {
         const t = D.byRid[rid], r = P.roads[rid];
         return (
@@ -108,13 +109,44 @@ function Strength({ D, P, sel, me, onPick, h }) {
               <TeamAvatar t={t} cls="po-av" />
               <span className="po-sn"><b>{t.name}</b><small>{`${h.ordinal(r.seed)} seed`}</small></span>
               <span className="po-bar" style={{ '--f': Math.max(0.04, (P.strength[rid] - lo) / (hi - lo)) }}><i /><em>{h.f1(P.strength[rid])}</em></span>
-              <span className="po-odds">{r.alive ? h.pct(r.champ) : 'Out'}</span>
+              <span className="po-odds">{r.alive ? <><b>{h.pct(r.champ)}</b><small>{h.american(r.champ)}</small></> : <b>Out</b>}</span>
             </button>
           </li>
         );
       })}</ol>
-      <p className="po-note">Strength is each team's projected points a week over the playoff weeks still to play: its best lineup from the rest-of-season projections, blended with what it has scored, the same as the playoff odds. The percentage is its chance to win the title in 20,000 playouts of the bracket.</p>
+      <p className="po-note">Strength is each team's projected points a week over the playoff weeks still to play: its best lineup from the rest-of-season projections, blended with what it has scored, the same as the playoff odds. Title odds are its chance to win it all in 20,000 playouts of the bracket, with the fair sportsbook price under them.</p>
     </div>
+  );
+}
+
+// championship futures: fair sportsbook odds to win the title and to reach the final, from the bracket's playouts
+function Futures({ D, P, me, sel, onPick, h }) {
+  const rows = [...P.field].sort((a, b) => P.roads[b].champ - P.roads[a].champ || P.roads[b].final - P.roads[a].final);
+  const fav = rows[0];
+  return (
+    <section className="po-book" aria-labelledby="po-book-h">
+      <span className="po-sheen" aria-hidden="true" />
+      <div className="po-book-head">
+        <h2 id="po-book-h">Championship futures</h2>
+        <p>Fair odds from 20,000 playouts of the bracket. No house cut, so they beat anything a book would give you.</p>
+      </div>
+      <div className="po-book-cols" aria-hidden="true"><span>Team</span><span>To win the title</span><span>To reach the final</span></div>
+      <ol className="po-book-list">{rows.map((rid) => {
+        const t = D.byRid[rid], r = P.roads[rid];
+        return (
+          <li key={rid}>
+            <button type="button" className={`po-line${rid === fav && r.alive ? ' fav' : ''}${rid === me ? ' mine' : ''}${rid === sel ? ' on' : ''}${r.alive ? '' : ' out'}`} aria-pressed={rid === sel} onClick={() => onPick(rid, true)}
+              aria-label={`${t.name}: ${r.alive ? `${h.american(r.champ)} to win the title, ${h.american(r.final)} to reach the final` : 'out'}`}>
+              <span className="po-seed">{r.seed}</span>
+              <TeamAvatar t={t} cls="po-av" />
+              <span className="po-sn"><b>{t.name}</b><small>{r.alive ? `${(r.champ * 100).toFixed(1)}% implied` : 'Eliminated'}</small></span>
+              <span className="po-price gold">{r.alive ? h.american(r.champ) : 'Off'}</span>
+              <span className="po-price">{r.alive ? (r.final >= 0.999 ? 'In' : h.american(r.final)) : 'Off'}</span>
+            </button>
+          </li>
+        );
+      })}</ol>
+    </section>
   );
 }
 
@@ -181,6 +213,7 @@ export function PlayoffsPage({ D, me, h, car, calm, rosError }) {
         <Strength D={D} P={P} sel={sel} me={me} onPick={pick} h={h} />
       </div>
     </section>
+    <Futures D={D} P={P} me={me} sel={sel} onPick={pick} h={h} />
     <Toilet D={D} P={P} me={me} h={h} />
   </>;
 }

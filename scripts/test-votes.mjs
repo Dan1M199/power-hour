@@ -3,7 +3,7 @@ process.env.VOTES_NOW = String(Date.parse('2026-10-20T15:00:00Z')); // a Tuesday
 import handler from '../api/votes.js';
 
 const db = new Map();
-let started = false;
+let started = false, pollSnap = null;
 const redisCmd = ([cmd, k, ...a]) => {
   const v = db.get(k);
   switch (cmd) {
@@ -19,6 +19,7 @@ const redisCmd = ([cmd, k, ...a]) => {
 globalThis.fetch = async (u, opts = {}) => {
   const ok = (json) => ({ ok: true, status: 200, json: async () => json });
   if (u.endsWith('/pipeline')) return ok(JSON.parse(opts.body).map((c) => ({ result: redisCmd(c) })));
+  if (u.includes('/api/league?d=') && pollSnap) return ok(pollSnap);
   if (u.includes('/api/league?d=')) return ok({ state: { week: 7 }, matchups: { 7: [[1, 1], [2, 1], [3, 2], [8, 2]].map(([roster_id, matchup_id]) => ({ roster_id, matchup_id, points: started ? 4.2 : 0 })) } });
   throw new Error('unexpected ' + u);
 };
@@ -66,3 +67,30 @@ started = false;
 process.env.VOTES_NOW = String(Date.parse('2026-10-23T00:30:00Z')); // Thursday 7:30pm Central, before the morning snapshot shows points
 r = await call('POST', { body: { week: 7, pair: '1-2', pick: '1', voter: 'device-gggggggg' } });
 check('voting closes at Thursday kickoff even before the snapshot has points', r.code === 409, r);
+
+// ---- the title poll ----
+// twelve rosters, roster 1 best down to roster 12; seeds 1 to 6 are rosters 1 to 6 (roster 6 and 7 tied on wins, 6 has more points)
+const rosters = Array.from({ length: 12 }, (_, i) => ({ roster_id: i + 1, settings: { wins: 12 - i - (i >= 6 ? 1 : 0), ties: 0, fpts: 1500 + (i === 6 ? -50 : 0), fpts_decimal: 0 } }));
+rosters[6].settings.wins = rosters[5].settings.wins;
+const season = (lastScored, week, playoffRows = {}) => ({ league: { season: '2026', settings: { playoff_week_start: 15, playoff_teams: 6, last_scored_leg: lastScored } }, state: { week }, rosters, matchups: playoffRows });
+pollSnap = season(14, 15);
+process.env.VOTES_NOW = String(Date.parse('2026-12-15T15:00:00Z')); // a Tuesday
+r = await call('GET', { query: { poll: 'title', voter: 'device-pppppppp' } });
+check('title poll: the six seeds, open, no picks yet', r.code === 200 && r.body.open && r.body.field.join() === '1,2,3,4,5,6' && r.body.mine === null && Object.values(r.body.counts).every((n) => n === 0), r.body);
+r = await call('POST', { body: { poll: 'title', pick: 3, voter: 'device-pppppppp' } });
+check('a pick is counted', r.code === 200 && r.body.counts[3] === 1 && r.body.mine === 3, r.body);
+r = await call('POST', { body: { poll: 'title', pick: 1, voter: 'device-pppppppp' } });
+check('changing a pick moves it', r.body.counts[1] === 1 && r.body.counts[3] === 0 && r.body.mine === 1, r.body);
+r = await call('POST', { body: { poll: 'title', pick: 7, voter: 'device-qqqqqqqq' } });
+check('a team outside the playoffs is refused (the points tiebreak put 7 out)', r.code === 400, r);
+pollSnap = season(15, 16, { 15: [[3, 1, 90], [6, 1, 101], [4, 2, 120], [5, 2, 80], [1, null, 0], [2, null, 0]].map(([roster_id, matchup_id, points]) => ({ roster_id, matchup_id, points })) });
+r = await call('POST', { body: { poll: 'title', pick: 3, voter: 'device-qqqqqqqq' } });
+check('a team knocked out in week 15 can no longer be picked', r.code === 400 && /out/.test(r.body.error), r);
+r = await call('GET', { query: { poll: 'title' } });
+check('...and the out list says who went out', r.body.out.sort().join() === '3,5', r.body);
+pollSnap = season(16, 17);
+process.env.VOTES_NOW = String(Date.parse('2026-12-27T19:00:00Z')); // championship Sunday
+r = await call('POST', { body: { poll: 'title', pick: 1, voter: 'device-rrrrrrrr' } });
+check('picks close once the championship week kicks off', r.code === 409, r);
+r = await call('GET', { query: { poll: 'title', voter: 'device-pppppppp' } });
+check('...and the picks stay visible', !r.body.open && r.body.counts[1] === 1 && r.body.mine === 1, r.body);

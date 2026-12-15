@@ -5,6 +5,7 @@ import { applyOverrides } from './lib/overrides.js';
 import { shortName, nfl } from './lib/matchup.js';
 import { MEMBERS, photoUrl } from './lib/members.js';
 import { bullseye } from './lib/bullseye.js';
+import { playoffPicture } from './lib/playoffs.js';
 import { pageRoot } from './src/mount.jsx';
 import { LoadError } from './src/shared.jsx';
 import { SECTIONS } from './src/lab/sections.js';
@@ -192,6 +193,9 @@ function headlines() {
     const ed = nightEdition(DATA, { dateKey: chicagoDate(), editor: EDITOR, people });
     if (ed?.length) stories = { lead: ed[0], more: ed.slice(1), night: true };
   }
+  // the playoffs: Akrm's run and Chubbs's fade lead the site's own (the title poll leads everything, carouselProps)
+  const po = [akrmRunStory(), chubbsFadeStory()].filter(Boolean);
+  if (po.length) stories = { ...stories, lead: po[0], more: [...po.slice(1), stories.lead, ...stories.more].filter(Boolean), pinned: (stories.pinned || 0) + po.length };
   // money week leads the headlines for as long as it runs
   const ms = moneyStory();
   if (ms) stories = { ...stories, lead: ms, more: [stories.lead, ...stories.more].filter(Boolean) };
@@ -400,6 +404,91 @@ function launchStory() {
 
 // a position in words, for the headlines
 const SLOT_WORD = { QB: 'quarterback', RB: 'running back', WR: 'receiver', TE: 'tight end', K: 'kicker', DEF: 'defense' };
+
+// ---------- the playoff desk ----------
+// Dan's headlines for the playoffs (Dec 15): the title poll leads the carousel (st.poll, src/hero/TitlePoll.jsx), then
+// Akrm's run into the playoffs and Chubbs's fade out of them. The angles are Dan's; every number comes from the
+// snapshot, and a story whose premise doesn't hold is dropped. They run from the end of the regular season until the
+// title is decided.
+const playoffs = () => (DATA._playoffs ||= playoffPicture(DATA));
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const playoffsOn = () => DATA.meta.lastScored >= DATA.meta.regEnd && !!playoffs() && playoffs().champion == null;
+// a team's record and place in the standings after week w (wins, ties as half, then points for)
+function placeAfter(t, w) {
+  const row = (x) => { const ws = x.weeks.filter((g) => g.week <= w); return { rid: x.rid, w: ws.filter((g) => g.result === 'W').length + 0.5 * ws.filter((g) => g.result === 'T').length, l: ws.filter((g) => g.result === 'L').length, pf: ws.reduce((a, g) => a + g.pts, 0) }; };
+  const table = DATA.teams.map(row).sort((a, b) => b.w - a.w || b.pf - a.pf);
+  const me = table.find((x) => x.rid === t.rid);
+  return { week: w, place: table.indexOf(me) + 1, w: me.w, l: me.l, rec: `${me.w}-${me.l}` };
+}
+const recordFrom = (t, after) => { const ws = t.weeks.filter((g) => g.week > after); return { w: ws.filter((g) => g.result === 'W').length, l: ws.filter((g) => g.result === 'L').length, games: ws }; };
+const ppg = (games) => (games.length ? games.reduce((a, g) => a + g.pts, 0) / games.length : null);
+
+function titlePollStory() {
+  if (!playoffsOn()) return null;
+  const P = playoffs(), alive = P.field.filter((rid) => P.roads[rid].alive).sort((a, b) => P.roads[b].champ - P.roads[a].champ);
+  if (alive.length < 2) return null;
+  const fav = team(alive[0]), next = team(alive[1]), long = team(alive[alive.length - 1]);
+  const left = P.weeks.filter((w) => w > DATA.meta.lastScored).length;
+  const odds = (t) => P.roads[t.rid].champ;
+  return {
+    type: 'titlepick', key: `w${headlineWeek()}:titlepick`, group: 'league', tone: 'good', kicker: 'Title prediction', stamp: 'Your call',
+    rids: [fav.rid, next.rid], mark: [fav.name],
+    headline: `Who lifts the trophy? The model likes ${fav.name}. Now it's your call`,
+    deck: `${cap(count(alive.length))} teams left, ${count(left)} ${left === 1 ? 'week' : 'weeks'} to go. The model gives ${fav.name} a ${pct(odds(fav))} shot at the title (${american(odds(fav))}), with ${next.name} next at ${pct(odds(next))} (${american(odds(next))}). The long shot is ${long.name} at ${american(odds(long))}. Pick your champion and see how the league voted.`,
+    tick: { hook: 'Your call', line: 'Who wins the title? Make your pick.' },
+    poll: { demo: !!RAW.isDemo, options: P.field.map((rid) => ({ rid, p: P.roads[rid].champ, american: american(P.roads[rid].champ), out: !P.roads[rid].alive })).sort((a, b) => b.p - a.p) },
+  };
+}
+
+// Akrm made the playoffs from way down the table: his low point, the run since, and his flowers
+function akrmRunStory() {
+  const A = byFirst('Akrm');
+  if (!playoffsOn() || !A || A.seed > DATA.meta.playoffTeams) return null;
+  const P = playoffs(), r = P.roads[A.rid];
+  const low = A.weeks.map((g) => g.week).filter((w) => w >= 3 && w <= DATA.meta.regEnd).map((w) => placeAfter(A, w)).reduce((a, b) => (!a || b.place >= a.place ? b : a), null);
+  if (!low) return null;
+  const run = recordFrom(A, low.week), best = A.weeks.reduce((a, g) => (!a || g.pts > a.pts ? g : a), null);
+  const out = low.place > DATA.meta.playoffTeams;
+  return {
+    type: 'akrmrun', group: 'league', tone: 'good', kicker: 'Against all odds', stamp: 'Flowers', rids: [A.rid],
+    headline: out ? `Akrm was ${ordinal(low.place)} after week ${low.week}. Now he's in the playoffs. Give the man his flowers` : 'Akrm is in the playoffs. Give the man his flowers',
+    deck: [
+      `After week ${low.week} he was ${low.rec}${out ? `, ${count(low.place - DATA.meta.playoffTeams)} ${low.place - DATA.meta.playoffTeams === 1 ? 'spot' : 'spots'} out of the playoffs` : ''}.`,
+      run.games.length ? `He went ${run.w}-${run.l} the rest of the way and finished ${record(A)}, the ${ordinal(A.seed)} seed.` : `He finished ${record(A)}, the ${ordinal(A.seed)} seed.`,
+      best ? `His best week, ${f1(best.pts)} in week ${best.week}, was the kind of game that gets you here.` : '',
+      A.luck < -0.5 ? `And his scores say he deserved about ${f1(A.expectedWins)} wins, so none of this was luck.` : '',
+      `He opens the playoffs ${r.steps[0].bye ? 'with a bye' : `against ${firstName(team(r.steps[0].opp[0].rid))}`} and ${pct(r.champ)} title odds. Flowers, Akrm.`,
+    ].filter(Boolean).join(' '),
+    tick: { hook: 'Flowers', line: 'Akrm made the playoffs against all odds.' },
+  };
+}
+
+// Chubbs started hot, went cold and missed the playoffs
+function chubbsFadeStory() {
+  const C = byFirst('Chubbs');
+  if (!playoffsOn() || !C || C.seed <= DATA.meta.playoffTeams) return null;
+  const peak = C.weeks.map((g) => g.week).filter((w) => w >= 3 && w < DATA.meta.regEnd).map((w) => placeAfter(C, w))
+    .reduce((a, b) => (!a || b.w - b.l > a.w - a.l || (b.w - b.l === a.w - a.l && b.place <= a.place) ? b : a), null);
+  if (!peak) return null;
+  const after = recordFrom(C, peak.week), before = C.weeks.filter((g) => g.week <= peak.week);
+  const hot = peak.w > peak.l, fell = after.l > after.w;
+  const cut = C.seed - DATA.meta.playoffTeams;
+  const toilet = playoffs().toilet.find((x) => x.rid === C.rid);
+  return {
+    type: 'chubbsfade', group: 'league', tone: 'bad', kicker: 'Cold front', stamp: 'Ice cold', rids: [C.rid], drain: C.rid,
+    headline: hot && fell ? `Chubbs was ${peak.rec} and ${ordinal(peak.place)} after week ${peak.week}. Then he went ${after.w}-${after.l} and missed the playoffs`
+      : 'Chubbs went cold at the worst time and missed the playoffs',
+    deck: [
+      !before.length || !after.games.length ? ''
+        : ppg(after.games) < ppg(before) ? `Through week ${peak.week} he was scoring ${f1(ppg(before))} a game. After that, ${f1(ppg(after.games))}.`
+        : `He even scored more after that, ${f1(ppg(after.games))} a game, and still went ${after.w}-${after.l}.`,
+      `He finished ${record(C)}, the ${ordinal(C.seed)} seed, ${count(cut)} ${cut === 1 ? 'spot' : 'spots'} out.`,
+      toilet ? `He's ${ordinal(toilet.rank)} in the toilet bowl rankings now.` : '',
+      'Somebody check on him.',
+    ].filter(Boolean).join(' '),
+    tick: { hook: 'Ice cold', line: `Chubbs went from ${peak.rec} to the toilet bowl.` },
+  };
+}
 
 // ---------- the week's final call ----------
 // Dan's headlines once a week is final (from the final call, then Sleeper's own scoring, until Thursday's kickoff). The
@@ -728,7 +817,7 @@ function carouselProps({ all = false, only = false } = {}) {
   };
   const site = only ? [] : siteStories().flatMap(desk);
   // a news release (launchStory) leads, unless Dan has hidden it or placed it in his running order like any other
-  const party = [launchStory()].filter(Boolean).flatMap(desk), placed = posts.arrange?.[`w${headlineWeek()}`] || [];
+  const party = [titlePollStory(), launchStory()].filter(Boolean).flatMap(desk), placed = posts.arrange?.[`w${headlineWeek()}`] || [];
   // (behind Dan's own headlines on a final-call week)
   const ahead = (st) => !placed.includes(st.key) && !finalsOn();
   const lead = party.filter(ahead), mixed = party.filter((st) => !ahead(st));
