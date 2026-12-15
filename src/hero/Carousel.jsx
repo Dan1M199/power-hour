@@ -124,7 +124,7 @@ function Cast({ st, D, h }) {
 const Brk = () => <span className="brk"><i aria-hidden="true" />Breaking</span>;
 const TONIGHT = new Set(['monday', 'locked']);
 
-function Slide({ st, i, n, D, h, groups, runs, date, slideRef, hk, rx, front }) {
+function Slide({ st, i, n, D, h, groups, runs, date, slideRef, hk, rx, front, onShowPoll }) {
   const run = runs?.find((x) => x.i.includes(i));
   const breaking = !!st.breaking;
   // The top of the card: the picture floats top right, and the kicker then the headline run down the left beside it,
@@ -153,7 +153,8 @@ function Slide({ st, i, n, D, h, groups, runs, date, slideRef, hk, rx, front }) 
       <p className="lead-deck"><Marked text={st.deck} marks={st.mark} /></p>
       {st.cta ? <WhatIfLink cls="on-scene" label={st.cta.label} /> : null}
       {rx.enabled ? <Suspense fallback={<div className="rxn-hold" />}><Reactions hk={hk} label={tickOf(st).hook} rx={rx} react={react} /></Suspense> : null}
-      {st.poll ? <TitlePoll st={st} D={D} h={h} /> : st.trade ? <TradeGraphic trade={st.trade} D={D} h={h} /> : <Cast st={st} D={D} h={h} />}
+      {st.poll && onShowPoll ? <button type="button" className="po-show-poll" onClick={onShowPoll}>Go to the title poll</button>
+        : st.poll ? <TitlePoll st={st} D={D} h={h} /> : st.trade ? <TradeGraphic trade={st.trade} D={D} h={h} /> : <Cast st={st} D={D} h={h} />}
     </article>
   );
 }
@@ -173,7 +174,7 @@ const PauseIcon = ({ paused }) => (
  * stories: the headlines, in order; date: today, for the first kicker; hold: the "games in progress" note, or null;
  * night: the night edition is on; groups: section labels by story group.
  */
-export function Carousel({ D, h, stories, date, hold, night, groups }) {
+export function Carousel({ D, h, stories, date, hold, night, groups, onShowPoll }) {
   const n = stories.length;
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(pausedForVisit);
@@ -291,7 +292,7 @@ export function Carousel({ D, h, stories, date, hold, night, groups }) {
             onClick={i === idx ? undefined : () => { if (!ring.dragged()) go(i); }}>
             <div className="car-float">
               <Card sink={8} off={i !== idx || ring.held || lite}>
-                <Slide st={st} i={i} n={n} D={D} h={h} groups={groups} runs={runs} date={date} front={i === idx} slideRef={(s) => (slides.current[i] = s)} hk={keys[i]} rx={rx} />
+                <Slide onShowPoll={onShowPoll} st={st} i={i} n={n} D={D} h={h} groups={groups} runs={runs} date={date} front={i === idx} slideRef={(s) => (slides.current[i] = s)} hk={keys[i]} rx={rx} />
               </Card>
             </div>
           </div>

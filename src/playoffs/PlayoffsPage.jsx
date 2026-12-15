@@ -1,24 +1,52 @@
-// The Playoff Hour (#rankings, the front page from week 15; Dan's request Dec 15). Top to bottom: the bracket chalked on
-// the field, the picked team's road through it, the headlines beside how the six stack up in strength, then the second
-// half: the toilet bowl, the six who missed ranked from best of the worst to last. The numbers are lib/playoffs.js.
+// The Playoff Hour. Phones and portrait tablets lead with the combined rankings and odds board, then the
+// ballot, bracket and picked team's road. Wide screens keep the full midfield layout.
 import { useRef, useState } from 'react';
 import { playoffPicture, favourite } from '../../lib/playoffs.js';
 import { ChampTag, Headshot, TeamAvatar, Xp } from '../shared.jsx';
 import { Carousel } from '../hero/Carousel.jsx';
 import { Report } from '../rankings/Report.jsx';
-import { Bracket } from './Bracket.jsx';
+import { TitlePoll } from '../hero/TitlePoll.jsx';
+import { PlayoffBoard } from './PlayoffBoard.jsx';
+import { Bracket, useWide } from './Bracket.jsx';
 
 let picked = null; // the team whose road is lit, kept for the visit
 
-function Head({ D, P }) {
+function Head({ D, P, wide }) {
   const champ = P.champion != null ? D.byRid[P.champion] : null;
   const live = P.games.find((g) => g.status === 'live');
   const round = P.games.find((g) => g.week === P.week)?.name;
   const wk = !P.set ? `Week ${D.meta.lastScored + 1}: if the season ended today`
     : champ ? 'The season is over'
     : `Week ${P.week}: ${round === 'Wild card' ? 'wild card weekend' : round === 'Semifinal' ? 'the semifinals' : 'the championship'}${live ? ', live' : ''}`;
+  if (!wide) return (
+    <header className="view-head po-head">
+      <h1 className="page-title">
+        <span className="wk">{champ ? 'Season complete' : wk}</span>
+        The Playoff Hour
+      </h1>
+      <svg className="po-emblem" viewBox="0 0 96 88" aria-hidden="true">
+        <defs>
+          <linearGradient id="po-metal">
+            <stop stopColor="var(--tone-amber-35)" /><stop offset=".24" stopColor="var(--amber)" />
+            <stop offset=".43" stopColor="var(--tone-amber-88)" /><stop offset=".66" stopColor="var(--photon)" />
+            <stop offset=".92" stopColor="var(--impulse)" /><stop offset="1" stopColor="var(--tone-amber-35)" />
+          </linearGradient>
+        </defs>
+        <g fill="url(#po-metal)" stroke="var(--outline-day)" strokeWidth="2.6" strokeLinejoin="round">
+          <path fillRule="evenodd" d="M29 16H8Q8 47 36 47L34 40Q16 39 15 23H29ZM67 16H88Q88 47 60 47L62 40Q80 39 81 23H67Z" />
+          <path d="M43 49H53Q52 64 62 66V73H34V66Q44 64 43 49Z" />
+          <path d="M24 12H72Q70 55 48 55T24 12Z" />
+          <rect x="21" y="7" width="54" height="7" rx="3" />
+          <rect x="29" y="69" width="38" height="11" rx="3" fill="var(--board-day)" />
+          <path d="M37 73H59V77H37Z" stroke="none" />
+          <path d="M48 21L51 28L59 29L53 34L55 42L48 38L41 42L43 34L37 29L45 28Z" fill="var(--amber)" strokeWidth="1.8" />
+        </g>
+      </svg>
+      {champ ? <p>{`${champ.name} won it all.`}</p> : null}
+    </header>
+  );
   const lede = champ ? `${champ.name} won it all. The bracket stays up until next season.`
-    : P.set ? 'Six teams are still playing. Tap one to light up its road to the trophy, with its odds at every step.'
+    : P.set ? 'Tap a team to light up its road to the trophy, with its odds at every step.'
     : 'The top six in the standings make it. Tap a team to see its road if the bracket were set today.';
   return (
     <section className="view-head po-head">
@@ -34,7 +62,7 @@ function Head({ D, P }) {
 function Step({ D, s, h, last }) {
   const T = D.byRid, opp = s.opp?.[0] && T[s.opp[0].rid];
   let title, line, tone = '';
-  if (s.bye) { title = 'Bye'; line = 'Rests while the wild card games are played, and goes straight to the semifinal.'; tone = 'won'; }
+  if (s.bye) { title = 'Bye'; line = 'Straight to the semifinal.'; tone = 'won'; }
   else if (s.gone) { title = "Didn't get here"; line = 'Out before this round.'; tone = 'gone'; }
   else if (s.status === 'final') {
     const won = !s.lost;
@@ -45,6 +73,9 @@ function Step({ D, s, h, last }) {
     title = `Playing ${opp.name}`;
     line = `${h.f1(s.pts)} to ${h.f1(s.oppPts)} so far, ${h.pct(s.win)} to win.`;
     tone = 'live';
+  } else if (s.reach >= 0.999 && s.opp.length > 1) {
+    title = `${h.pct(s.win)} to win`;
+    line = `Likely opponents are ${s.opp.map(({ rid, p }) => `${T[rid].name} (${h.pct(p)})`).join(' or ')}.`;
   } else if (s.reach >= 0.999) {
     title = `vs ${opp.name}`;
     line = `${h.pct(s.win)} to win.`;
@@ -189,31 +220,44 @@ function Toilet({ D, P, me, h }) {
 }
 
 /** car: the headline carousel's props, or null; calm: reduced motion. */
-export function PlayoffsPage({ D, me, h, car, calm, rosError }) {
+export function PlayoffsPage({ D, me, h, car, ballot, calm, rosError }) {
   const P = (D._playoffs ||= playoffPicture(D));
   const start = picked != null && P.roads[picked] ? picked : me != null && P.roads[me] ? me : favourite(P);
   const [sel, setSel] = useState(start);
   const [report, setReport] = useState(false);
-  const roadRef = useRef(null);
+  const wide = useWide();
+  const roadRef = useRef(null), bracketRef = useRef(null), pollRef = useRef(null);
+  const jumpTo = (ref) => {
+    ref.current?.focus({ preventScroll: true });
+    ref.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  };
   const pick = (rid, jump = false) => {
     picked = rid;
     setSel(rid);
     setReport(false);
-    if (jump) roadRef.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    if (jump && !wide) jumpTo(bracketRef);
+    else if (jump) roadRef.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
   };
   return <>
-    <Head D={D} P={P} />
+    <Head D={D} P={P} wide={wide} />
     {rosError ? <div className="notice glass"><strong>Results-only mode.</strong>{` The rest-of-season rankings couldn't be loaded (${rosError}), so strength and odds use this season's scoring alone until they come back.`}</div> : null}
-    <Bracket D={D} P={P} me={me} sel={sel} onPick={pick} h={h} />
+    {!wide ? <>
+      <PlayoffBoard D={D} P={P} me={me} h={h} onPick={pick} onBracket={() => jumpTo(bracketRef)} />
+      {ballot ? <section ref={pollRef} tabIndex={-1} className="po-poll glass" aria-labelledby="po-vote">
+        <h2 id="po-vote">Pick your champion</h2>
+        <TitlePoll st={ballot} D={D} h={h} compact />
+      </section> : null}
+    </> : null}
+    <Bracket wide={wide} bracketRef={bracketRef} D={D} P={P} me={me} sel={sel} onPick={pick} h={h} />
     <Road D={D} P={P} rid={sel} me={me} h={h} open={report} onOpen={setReport} roadRef={roadRef} />
-    <section className={`po-mid${car ? '' : ' solo'}`}>
-      {car ? <Carousel D={D} h={h} {...car} /> : null}
-      <div className="po-side">
+    {wide || car ? <section className={`po-mid${car ? '' : ' solo'}`}>
+      {car ? <Carousel D={D} h={h} {...car} onShowPoll={!wide && ballot ? () => jumpTo(pollRef) : null} /> : null}
+      {wide ? <div className="po-side">
         <h2 className="sec-title">How the six stack up<small>by strength from here</small></h2>
         <Strength D={D} P={P} sel={sel} me={me} onPick={pick} h={h} />
-      </div>
-    </section>
-    <Futures D={D} P={P} me={me} sel={sel} onPick={pick} h={h} />
+      </div> : null}
+    </section> : null}
+    {wide ? <Futures D={D} P={P} me={me} sel={sel} onPick={pick} h={h} /> : null}
     <Toilet D={D} P={P} me={me} h={h} />
   </>;
 }

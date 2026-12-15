@@ -322,10 +322,11 @@ const updatedText = () => {
 // Every page is React (src/), put up by route() below with the props worked out here; the hero (headline carousel and
 // page head, src/hero) is shared by the power rankings and the Live page.
 function rankingsProps() {
-  // the Playoff Hour: while a week is being played the headlines move to the Live tab; the bracket stays up
+  // The headlines move to Live during games. Keep the ballot available on the compact playoff board.
   const held = !!DATA.liveMode;
+  const car = carouselProps();
   return {
-    held, car: held ? null : carouselProps(), rosError: DATA.rosError || null, calm: calm(),
+    held, car: held ? null : car, ballot: car?.stories.find((st) => st.poll), rosError: DATA.rosError || null, calm: calm(),
     sources: DATA.rosMeta ? Object.entries(DATA.rosMeta.sources).map(([k, s]) => ({ name: SOURCE_NAMES[k] || k, ok: s.ok, title: s.ok ? `${s.matched} of ${s.rows} players matched` : s.error })) : null,
     updated: updatedText() || null,
   };

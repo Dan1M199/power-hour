@@ -5781,16 +5781,11 @@ main:has(> #loading) + .footer { display: none; }
 .po-rounds span { justify-self: center; padding: 7px 14px 6px; border-radius: 999px; font: 800 15px/1 var(--display); color: var(--ink); background-color: var(--paper); box-shadow: 0 2px 0 var(--ledge); }
 .po-grid { position: relative; display: grid; isolation: isolate; }
 .po-bracket.wide .po-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-areas: 'b1 s1 f s2 b2' 'q1 s1 f s2 q2'; column-gap: 34px; row-gap: 30px; align-items: center; padding: 26px 0 8px; }
-.po-bracket.tall .po-grid { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); grid-template-areas: 'b1 q1' 's1 s1' 'f f' 's2 s2' 'b2 q2'; column-gap: 12px; row-gap: 52px; align-items: end; max-width: 620px; margin-inline: auto; padding: 22px 0 6px; }
-.po-bracket.tall :is(.po-s1, .po-s2, .po-f) { justify-self: center; width: min(100%, 340px); }
-.po-bracket.tall .po-s2, .po-bracket.tall .po-b2, .po-bracket.tall .po-q2 { align-self: start; }
 /* the halfway line and the centre circle: the final sits at midfield */
 .po-grid::before { content: ''; position: absolute; z-index: -2; background: color-mix(in srgb, var(--chalk) 55%, transparent); }
 .po-bracket.wide .po-grid::before { left: calc(50% - 1.5px); top: 0; bottom: 0; width: 3px; }
-.po-bracket.tall .po-grid::before { top: calc(50% - 1.5px); left: -12px; right: -12px; height: 3px; }
 .po-f::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 300px; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
   border: 3px solid color-mix(in srgb, var(--chalk) 55%, transparent); pointer-events: none; }
-.po-bracket.tall .po-f::before { width: min(108vw, 400px); }
 
 .po-lines { position: absolute; inset: 0; z-index: -1; overflow: visible; pointer-events: none; }
 .po-lines path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -5929,7 +5924,6 @@ button.po-team:focus-visible, .po-str-row:focus-visible, .po-tb-row summary:focu
 @media (max-width: 1099px) {
   .po-mid { grid-template-columns: minmax(0, 1fr); }
   .po-mid > .lead-car { max-width: 620px; width: 100%; justify-self: center; }
-  .po-side { max-width: 620px; width: 100%; justify-self: center; }
 }
 @media (max-width: 760px) {
   .po-road { padding: 18px 14px 16px; border-radius: 30px; }
@@ -5937,26 +5931,20 @@ button.po-team:focus-visible, .po-str-row:focus-visible, .po-tb-row summary:focu
   .po-face { width: 56px; height: 56px; }
   .po-title-odds { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; justify-items: start; gap: 10px; text-align: left; }
   .po-title-odds small { margin: 0; }
-  .po-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .po-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+  .po-step { grid-template-columns: auto 1fr; align-items: center; gap: 4px 8px; padding: 12px 14px; border-radius: 18px; }
+  .po-st, .po-ln { grid-column: 1 / -1; }
+  .po-step .po-ln { font-size: 13px; }
+  .po-step .po-st { font-size: 19px; }
+  .po-road .po-title-odds b { font-size: 36px; }
   .po-step + .po-step::before { left: 30px; top: -10px; width: 3px; height: 10px; }
-  .po-team { grid-template-columns: 24px 28px minmax(0, 1fr) auto; gap: 6px; padding-right: 10px; }
   .po-av { width: 28px; height: 28px; }
-  .po-name { font-size: 13.5px; }
-  .po-str-row { grid-template-columns: 24px 32px minmax(0, 1fr) 46px; padding-right: 14px; }
-  .po-str-row .po-bar { grid-column: 3 / 4; grid-row: 2; height: 16px; margin-top: -2px; }
-  .po-str-row .po-bar i { top: 4px; height: 8px; }
-  .po-str-row .po-bar em { top: 0; font-size: 12.5px; }
-  .po-str-row { grid-template-rows: auto auto; border-radius: 28px; }
-  .po-str-row :is(.po-rk, .po-av, .po-odds) { grid-row: 1 / span 2; }
   .po-tb-row summary { grid-template-columns: 32px 34px minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; }
   .po-tb-row summary .xp { display: none; }
   .po-tb-rk { width: 32px; height: 32px; font-size: 20px; }
   .po-tb-row .po-av { width: 34px; height: 34px; }
   .po-tb-row .po-report-body { margin: 4px 8px 0; }
 }
-/* the tall bracket's bye cards are narrow: the name gets the room, the record is in the road panel */
-.po-bracket.tall .po-bye .po-val { display: none; }
-.po-bracket.tall .po-bye .po-team { grid-template-columns: 24px 28px minmax(0, 1fr); }
 
 /* ==========================================================================================================================
    The Playoff Hour, gold (Dec 15, Dan's request: more playoff-ready, hints of gold, shiny). One foil, built from the
@@ -6070,22 +6058,126 @@ button.po-team:focus-visible, .po-str-row:focus-visible, .po-tb-row summary:focu
 }
 
 @media (max-width: 760px) {
-  .po-str-head { grid-template-columns: minmax(0, 1fr) 58px; padding: 0 14px 6px 72px; }
-  .po-str-head span:nth-child(2) { display: none; }
-  .po-str-row { grid-template-columns: 24px 32px minmax(0, 1fr) 58px; }
-  .po-book { padding: 18px 12px 14px; border-radius: 30px; }
-  .po-book-cols, .po-line { grid-template-columns: 24px 30px minmax(0, 1fr) 70px 64px; gap: 6px; }
-  .po-book-cols { padding: 0 8px; font-size: 11.5px; }
-  .po-book-cols span:nth-child(2) { white-space: normal; }
-  .po-line { padding: 8px; }
-  .po-line .po-av { width: 30px; height: 30px; }
-  .po-price { min-width: 0; width: 100%; padding: 7px 4px 6px; font-size: 16px; }
-  .po-line .po-sn b { font-size: 13.5px; }
   .tp-list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .tp-opt { min-height: 44px; }
 }
-@media (max-width: 400px) {
-  .po-book-cols, .po-line { grid-template-columns: 22px minmax(0, 1fr) 66px 58px; }
-  .po-book-cols span:first-child { grid-column: 1 / 3; }
-  .po-line .po-av { display: none; }
+
+
+/* Playoff board for phones and portrait tablets. The same columns hold points and odds in both views. */
+@media (max-width: 1099px) {
+  .po-head, .po-board, .po-poll, .po-bracket.tall, .po-road { width: min(100%, 620px); margin-inline: auto; }
+  .po-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; padding-inline: 5px; margin-block: 0 36px; }
+  .po-head .page-title { font-size: clamp(34px, 11.1vw, 72px); line-height: 1; }
+  .po-head .page-title .wk { font: 700 clamp(12px, 3.2vw, 15px)/1.1 var(--body); letter-spacing: 0; margin-bottom: 9px; padding: 5px 11px; }
+  .po-emblem { width: clamp(64px, 19vw, 114px); filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--outline-day) 22%, transparent)); }
+  .po-head p { grid-column: 1 / -1; margin: 0; font-weight: 700; }
+  .po-board {
+    --muted: color-mix(in srgb, var(--chalk) 75%, transparent);
+    --rule: color-mix(in srgb, var(--chalk) 14%, transparent);
+    --stat: clamp(56px, 15vw, 80px);
+    color: var(--chalk); background: linear-gradient(160deg, var(--tone-green-22), var(--board) 55%) padding-box, var(--foil) border-box;
+    border: 2px solid transparent; box-shadow: 0 4px 0 var(--foil-ink), 0 12px 18px -10px var(--cast);
+    border-radius: 28px; padding: 9px 10px 0; margin-bottom: 20px;
+  }
+  .po-switch { display: grid; grid-template-columns: 0.85fr 1.15fr; align-items: stretch; padding: 4px; border-radius: 22px;
+    background: color-mix(in srgb, var(--void) 44%, transparent); box-shadow: inset 0 0 0 1px var(--rule); }
+  .po-switch button, .po-entry, .po-show-poll { cursor: pointer; border: 0; margin: 0; background: none; color: inherit; touch-action: manipulation; }
+  .po-switch button { min-height: 44px; font: 800 20px/1.1 var(--display); padding: 4px 7px; border-radius: 18px; }
+  .po-switch button[aria-pressed=true], .po-show-poll { color: var(--ink-day); background: var(--amber) var(--foil); box-shadow: inset 0 1px 0 var(--photon), 0 2px 0 var(--foil-ink); }
+  .po-columns, .po-entry { display: grid; grid-template-columns: 20px 38px minmax(0, 1fr) var(--stat) var(--stat); gap: 7px; align-items: center; padding-inline: 5px; }
+  .po-columns { padding-block: 10px 6px; color: var(--muted); font: 700 12px/1.2 var(--body); text-align: right; }
+  .po-columns span:first-child { grid-column: 1 / 4; text-align: left; }
+  .po-board ol { list-style: none; margin: 0; padding: 0; }
+  .po-board li { border-top: 1px solid var(--rule); }
+  .po-entry { width: 100%; min-height: 51px; padding-block: 5px; border-radius: 14px; font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+  .po-entry.mine { box-shadow: inset 0 0 0 2px var(--yellow); }
+  .po-entry.out { color: var(--muted); }
+  .po-place { text-align: center; font: 900 26px/1 var(--display); }
+  .po-board li:first-child .po-place { color: var(--photon); }
+  .po-portrait { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+    background: var(--lime); color: var(--ink-day); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--chalk) 35%, transparent); }
+  .po-club, .po-chance { display: grid; gap: 2px; min-width: 0; }
+  .po-club b { font: 700 14px/1.1 var(--body); overflow-wrap: anywhere; }
+  .po-entry small { font: 600 12px/1.1 var(--body); color: var(--muted); }
+  .po-points, .po-chance { text-align: right; }
+  .po-points, .po-chance b { font: 800 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .po-entry:not(.out) .po-chance:last-child b { color: var(--photon); font-size: 24px; }
+  .po-board-foot { display: flex; align-items: center; justify-content: space-around; border-top: 1px solid var(--rule); }
+  .po-jump { border: 0; background: none; cursor: pointer; font: 700 13px/1 var(--body); min-height: 44px; color: var(--photon); }
+  .po-method[open] + .po-jump { display: none; }
+  .po-method { color: var(--muted); padding-inline: 6px; }
+  .po-method summary { display: flex; justify-content: center; align-items: center; cursor: pointer; gap: 8px; min-height: 44px; font: 600 13px/1.2 var(--body); list-style: none; }
+  .po-method summary::-webkit-details-marker { display: none; }
+  .po-method .xp { background: var(--rule); color: var(--chalk); width: 19px; height: 19px; box-shadow: none; }
+  .po-method[open] .xp { rotate: 180deg; }
+  .po-method p { font-size: 14px; margin: 0 0 12px; }
+  .po-board :is(button, summary):focus-visible { outline: 2px solid var(--photon); }
+  @media (prefers-reduced-motion: no-preference) {
+    .po-board button, .po-poll button, .po-show-poll { transition: scale 140ms var(--ease-out), background-color 140ms var(--ease-out); }
+    .po-board button:active, .po-poll button:enabled:active, .po-show-poll:active { scale: 0.98; }
+  }
+  @media (hover: hover) {
+    .po-entry:hover, .po-switch button[aria-pressed=false]:hover { background-color: var(--rule); }
+    .po-poll .tp-opt:enabled:not(.on):hover { background-color: var(--tile-2); }
+    .po-jump:hover, .po-method summary:hover { color: var(--chalk); }
+  }
+  .po-entry:active, .po-switch button[aria-pressed=false]:active { background-color: var(--rule); }
+
+  /* A ballot stays in place even when the headline carousel turns. */
+  .po-poll { margin-bottom: 28px; border-radius: 26px; padding: 12px; }
+  .po-poll h2, .po-tree-head h2 { margin: 0; font: 900 32px/1 var(--display); }
+  .po-poll h2 { margin: 0 4px 8px; font-size: 29px; }
+  .po-poll .tp-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .po-poll .tp-opt { grid-template-columns: 30px minmax(0, 1fr); padding: 5px 6px; gap: 1px 5px; min-height: 44px; height: 100%; }
+  .po-poll .tp-av, .po-poll .tp-name:last-child { grid-row: span 2; }
+  .po-poll .tp-num { font-size: 13px; font-family: var(--body); }
+  .po-poll .tp-opt:not(.on) { color: var(--ink); background-color: var(--tile); box-shadow: var(--tray-edge); }
+  .po-poll .tp-opt:not(.on) .tp-num { color: var(--ink-2); }
+  .po-poll .tp-opt:focus-visible { outline-color: var(--vector); }
+  .po-poll .tp-opt.out { opacity: 0.72; }
+  .po-poll .tp-name { font-size: clamp(13px, 3.55vw, 15px); white-space: normal; overflow-wrap: anywhere; }
+  .po-poll .tp-foot { margin: 8px 4px 0; font-size: 13px; color: var(--ink-2); }
+  .po-poll .tp-opt:not(.on) .tp-fill { background-color: color-mix(in srgb, var(--grass-2) 45%, transparent); }
+  .po-show-poll { min-height: 44px; padding: 10px 18px; border-radius: 99px; font: 700 15px/1.2 var(--body); }
+  .po-poll:focus, .po-bracket:focus { outline: none; }
+}
+
+/* Each column feeds one semifinal. The top two seeds first appear in the game they play. */
+.po-bracket.tall { margin-bottom: 26px; scroll-margin-top: 14px; }
+.po-tree-head { margin: 0 0 16px; text-align: center; color: var(--chalk); }
+.po-tree-head h2 { text-shadow: 0 2px 0 var(--outline-day); }
+.po-tree-head p { width: fit-content; margin: 7px auto 0; padding: 6px 12px; border-radius: 18px; background: var(--board); font: 600 12.5px/1.3 var(--body); }
+.po-bracket.tall .po-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'q1 q2' 's1 s2' 'f f'; gap: 30px 12px; }
+.po-bracket.tall .po-grid::before, .po-bracket.tall .po-f::before { display: none; }
+.po-bracket.tall .po-node { gap: 3px; border-radius: 20px; padding: 6px; }
+.po-bracket.tall .po-node.lit { box-shadow: 0 0 0 2px var(--amber), 0 4px 0 2px var(--foil-ink), 0 10px 16px -9px var(--cast); }
+.po-bracket.tall .po-cap { padding: 3px 6px 4px; }
+.po-bracket.tall .po-cap b { font-size: 17px; }
+.po-bracket.tall .po-team { padding: 5px 8px 5px 5px; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 5px; border-radius: 14px; }
+.po-bracket.tall .po-seed { width: 22px; height: 22px; font-size: 14px; }
+.po-bracket.tall .po-name { font-size: 14px; }
+.po-bracket.tall .po-team.lost { opacity: 0.75; }
+.po-bracket.tall .po-val { font-size: 16px; }
+.po-bracket.tall .tbd { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px; text-align: center; font: 600 12px/1.15 var(--body);
+  color: var(--ink-3); box-shadow: none; border: 1px dashed var(--line); }
+.po-bracket.tall .tbd strong { font-size: 14px; color: var(--ink); }
+.po-bracket.tall .po-f { width: min(78%, 320px); justify-self: center; margin-top: 16px; padding: 8px; }
+.po-bracket.tall .po-cup { width: 48px; height: 48px; top: -31px; }
+.po-bracket.tall .po-f .po-cap { padding-top: 5px; }
+.po-bracket.tall .po-f .po-cap b { font-size: 21px; }
+
+@media (max-width: 374px) {
+  .po-board { padding-inline: 6px; }
+  .po-columns, .po-entry { grid-template-columns: 16px 30px minmax(0, 1fr) var(--stat) 56px; gap: 5px; }
+  .po-portrait { width: 30px; height: 30px; }
+  .po-club b, .po-poll .tp-name, .po-bracket.tall .po-name { font-size: 13px; }
+  .po-head .page-title { font-size: 10.8vw; }
+  .po-points, .po-chance b { font-size: 20px; }
+  .po-entry:not(.out) .po-chance:last-child b { font-size: 22px; }
+  .po-switch button { font-size: 18px; }
+  .po-poll .tp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .po-poll .tp-opt { grid-template-columns: 24px minmax(0, 1fr); gap: 2px 6px; padding-inline: 7px; }
+  .po-poll .tp-av { width: 24px; height: 24px; }
+  .po-bracket.tall .po-team { padding-inline: 3px 5px; gap: 3px; }
+  .po-bracket.tall .po-cap { padding-inline: 3px; }
 }
