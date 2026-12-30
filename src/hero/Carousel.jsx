@@ -114,7 +114,7 @@ function Cast({ st, D, h }) {
           <TeamAvatar t={t} />
           <div className="cast-name"><b>{t.name}<ChampTag t={t} h={h} label={false} /></b><small>{`No. ${t.powerRank} power, ${h.record(t)}`}</small></div>
           <RankSpark t={t} D={D} />
-          <span className="cast-odds"><b>{h.pct(D._title ? D._playoffs.roads[t.rid].champ : t.playoffPct)}</b><small>{D._title ? 'title' : 'playoffs'}</small></span>
+          <span className="cast-odds"><b>{h.pct(D._title ? (D._playoffs.roads[t.rid]?.champ ?? 0) : t.playoffPct)}</b><small>{D._title ? 'title' : 'playoffs'}</small></span>
         </div>
       ))}
     </div>
