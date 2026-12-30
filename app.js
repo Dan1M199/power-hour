@@ -6,6 +6,7 @@ import { shortName, nfl } from './lib/matchup.js';
 import { MEMBERS, photoUrl } from './lib/members.js';
 import { bullseye } from './lib/bullseye.js';
 import { playoffPicture } from './lib/playoffs.js';
+import { titleGame, missing } from './lib/championship.js';
 import { pageRoot } from './src/mount.jsx';
 import { LoadError } from './src/shared.jsx';
 import { SECTIONS } from './src/lab/sections.js';
@@ -143,8 +144,8 @@ function asFinal(raw, mode, pre = computeLeague({ ...leagueInput(raw).input, sim
 
 async function load() {
   const q = new URLSearchParams(location.search), demo = q.has('demo') || window.__DEMO__;
-  // ?demo=playoffs (or playoffs2, week 15 scored): the demo played out to the bracket (scripts/build-playoffs-demo.mjs)
-  const file = /^playoffs2?$/.test(q.get('demo') || '') ? q.get('demo') : 'demo';
+  // ?demo=playoffs (or playoffs2, week 15 scored; playoffs3, the semifinals too): the demo played out to the bracket (scripts/build-playoffs-demo.mjs)
+  const file = /^playoffs[23]?$/.test(q.get('demo') || '') ? q.get('demo') : 'demo';
   RAW = window.__DEMO__ || (demo ? await getJSON(`demo/${file}.json`) : await loadLive());
   RAW.isDemo = !!demo;
   build(RAW);
@@ -193,8 +194,8 @@ function headlines() {
     const ed = nightEdition(DATA, { dateKey: chicagoDate(), editor: EDITOR, people });
     if (ed?.length) stories = { lead: ed[0], more: ed.slice(1), night: true };
   }
-  // the playoffs: Akrm's run and Chubbs's fade lead the site's own (the title poll leads everything, carouselProps)
-  const po = [akrmRunStory(), chubbsFadeStory()].filter(Boolean);
+  // championship week: the two finalists, then the two who aren't there. Before that, Akrm's run and Chubbs's fade lead the site's own (the title poll leads everything, carouselProps)
+  const po = (finalGame() ? finalStories() : [akrmRunStory(), chubbsFadeStory()]).filter(Boolean);
   if (po.length) stories = { ...stories, lead: po[0], more: [...po.slice(1), stories.lead, ...stories.more].filter(Boolean), pinned: (stories.pinned || 0) + po.length };
   // money week leads the headlines for as long as it runs
   const ms = moneyStory();
@@ -252,7 +253,7 @@ function initTheme() {
     html.classList.add('theme-switching');
     html.dataset.theme = t;
     setTimeout(() => html.classList.remove('theme-switching'), 60); // a timer, not frames: a background tab runs none
-    $('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0A1630' : '#4FBDF2');
+    $('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0B0906' : '#F2C14B');
     btn?.setAttribute('aria-label', t === 'dark' ? 'Switch to the day game (light mode)' : 'Switch to the night game (dark mode)');
   };
   paint(html.dataset.theme === 'dark' ? 'dark' : 'light');
@@ -328,7 +329,7 @@ function rankingsProps() {
   return {
     held, car: held ? null : car, ballot: car?.stories.find((st) => st.poll), rosError: DATA.rosError || null, calm: calm(),
     sources: DATA.rosMeta ? Object.entries(DATA.rosMeta.sources).map(([k, s]) => ({ name: SOURCE_NAMES[k] || k, ok: s.ok, title: s.ok ? `${s.matched} of ${s.rows} players matched` : s.error })) : null,
-    updated: updatedText() || null,
+    updated: updatedText() || null, now: tick,
   };
 }
 
@@ -431,14 +432,43 @@ function titlePollStory() {
   const fav = team(alive[0]), next = team(alive[1]), long = team(alive[alive.length - 1]);
   const left = P.weeks.filter((w) => w > DATA.meta.lastScored).length;
   const odds = (t) => P.roads[t.rid].champ;
+  const G = finalGame();
+  const said = G ? {
+    headline: `${firstName(fav)} or ${firstName(next)}. One game for all of it. Who you got?`, mark: [firstName(fav), firstName(next)],
+    deck: `The model makes ${firstName(fav)} a ${pct(odds(fav))} favorite (${american(odds(fav))}), projected ${f1(G[G.favKey].proj)} to ${f1(G[G.dogKey].proj)}. ${firstName(next)} is ${american(odds(next))}. Make your pick before Thursday's kickoff.`,
+  } : null;
   return {
     type: 'titlepick', key: `w${headlineWeek()}:titlepick`, group: 'league', tone: 'good', kicker: 'Title prediction', stamp: 'Your call',
     rids: [fav.rid, next.rid], mark: [fav.name],
     headline: `Who lifts the trophy? The model likes ${fav.name}. Now it's your call`,
     deck: `${cap(count(alive.length))} teams left, ${count(left)} ${left === 1 ? 'week' : 'weeks'} to go. The model gives ${fav.name} a ${pct(odds(fav))} shot at the title (${american(odds(fav))}), with ${next.name} next at ${pct(odds(next))} (${american(odds(next))}). The long shot is ${long.name} at ${american(odds(long))}. Pick your champion and see how the league voted.`,
     tick: { hook: 'Your call', line: 'Who wins the title? Make your pick.' },
-    poll: { demo: !!RAW.isDemo, options: P.field.map((rid) => ({ rid, p: P.roads[rid].champ, american: american(P.roads[rid].champ), out: !P.roads[rid].alive })).sort((a, b) => b.p - a.p) },
+    ...said,
+    poll: { demo: !!RAW.isDemo, options: (finalGame() ? alive : P.field).map((rid) => ({ rid, p: P.roads[rid].champ, american: american(P.roads[rid].champ), out: !P.roads[rid].alive })).sort((a, b) => b.p - a.p) },
   };
+}
+
+// championship week (Dec 30, Dan's request): the title game's numbers, or null until both finalists are known
+const finalGame = () => (DATA._title !== undefined ? DATA._title : (DATA._title = titleGame(DATA, playoffs(), { first: firstName })));
+// each finalist's season in a headline, then Hamza and Mo, who aren't in it. Gone once the title is decided.
+function finalStories() {
+  const G = finalGame();
+  if (!playoffsOn() || G.status === 'final') return [];
+  const side = (s, o) => ({
+    type: `final${s.k}`, group: 'league', tone: 'good', kicker: 'The final', stamp: isChamp(s.t) ? 'Title defense' : 'One win away', rids: [s.t.rid, o.t.rid], mark: [s.first],
+    headline: isChamp(s.t) ? `${s.first} is one win from going back to back` : s.seed <= 2 ? `${s.first} did it the easy way, and has one game left to lose` : `${s.first} came in as the ${ordinal(s.seed)} seed and is one win from the title`,
+    deck: [...s.chapters.slice(0, 1), ...s.chapters.slice(-1)].map((c) => c.text).join(' ') + ` The model says ${pct(s.win)}.`,
+    tick: { hook: 'The final', line: `${s.first} is one win from the title.` },
+  });
+  const gone = ['Hamza', 'Mo'].map((n) => missing(DATA, playoffs(), G, byFirst(n), { first: firstName })).filter(Boolean);
+  const how = (m) => (!m.game ? '' : m.madeIt ? `${m.first} went out in week ${m.game.week}, ${f1(m.game.oppPts)} to ${f1(m.game.pts)} against ${m.oppFirst}.` : `${m.first} finished ${ordinal(m.seed)} and never saw a playoff game.`);
+  const roast = gone.length ? {
+    type: 'missing', group: 'league', tone: 'bad', kicker: 'Missing persons', stamp: 'Not here', rids: gone.map((m) => m.t.rid), drain: gone[0].t.rid,
+    headline: `The final is set. ${listOf(gone.map((m) => m.first))} will be watching it from the couch, like the rest of the public`,
+    deck: `${gone.map(how).filter(Boolean).join(' ')} Tickets are not available. ${gone.length > 1 ? 'Neither are they' : `Neither is ${gone[0].first}`}.`,
+    tick: { hook: 'Not here', line: `${listOf(gone.map((m) => m.first))} did not make the final.` },
+  } : null;
+  return [side(G[G.favKey], G[G.dogKey]), side(G[G.dogKey], G[G.favKey]), roast];
 }
 
 // Akrm made the playoffs from way down the table: his low point, the run since, and his flowers
@@ -1032,7 +1062,7 @@ const dashTeam = () => (myTeam && team(myTeam) ? myTeam : team(labState.team) ? 
 // formatting and names for the React pages, so they read exactly like the rest of the site
 const reactHelpers = () => ({
   f1, pct, ordinal, short, record, nfl, groupSaid, pctW, nameOf, posOf, faceSrc, first: firstName, teams: DATA.teams,
-  american, half, signed, isChamp, champSeason: CHAMPION?.season, bull: bullInfo, moneyWeek: MONEY_WEEK && { target: MONEY_WEEK.target, prize: money(MONEY_WEEK.prize) },
+  american, half, signed, isChamp, season: RAW.league.season, champSeason: CHAMPION?.season, bull: bullInfo, moneyWeek: MONEY_WEEK && { target: MONEY_WEEK.target, prize: money(MONEY_WEEK.prize) },
   shortName: (id) => shortName(DATA.helpers.player(id) || { name: nameOf(id) }),
 });
 
@@ -1042,7 +1072,7 @@ const reactHelpers = () => ({
 // or as soon as a finger or the mouse heads for a tab (prefetchPages), so changing tab stays instant.
 const LOADERS = {
   live: () => import('./src/live/LivePage.jsx').then((m) => m.LivePage),
-  rankings: () => import('./src/playoffs/PlayoffsPage.jsx').then((m) => m.PlayoffsPage), // the Playoff Hour (Dec 15)
+  rankings: () => import('./src/championship/ChampionshipPage.jsx').then((m) => m.ChampionshipPage), // the Championship Hour (Dec 30); the bracket until the final is set
   wire: () => import('./src/wire/WirePage.jsx').then((m) => m.WirePage),
   matchups: () => import('./src/games/GamesPage.jsx').then((m) => m.GamesPage),
   admin: () => import('./src/admin/AdminShell.jsx').then((m) => m.AdminShell),
@@ -1468,7 +1498,7 @@ async function main() {
   const ed = DATA.teams.find((t) => t.owner === EDITOR.user);
   if (ed && faceSrc(ed)) {
     const mh = $('#masthead');
-    mh.innerHTML = `<img src="${faceSrc(ed)}" alt="" width="44" height="44"><span>The Playoff Hour is put together by <b>${esc(EDITOR.name)}</b>, whose own lineup mistakes are always front-page news.</span>`;
+    mh.innerHTML = `<img src="${faceSrc(ed)}" alt="" width="44" height="44"><span>The Championship Hour is put together by <b>${esc(EDITOR.name)}</b>, whose own lineup mistakes are always front-page news.</span>`;
     mh.hidden = false;
   }
   const champ = DATA.teams.find(isChamp);

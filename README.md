@@ -2,6 +2,8 @@
 
 Power rankings, a live waiver-wire feed and data-nerd stats for the **NFL Fantasy Championship** Sleeper league.
 
+For week 17 the site is **The Championship Hour**: the front page is the title game (prediction, both seasons, player trends, what could decide it, games to watch), in gold. Preview it with `?demo=playoffs3`.
+
 - **Rankings**: a 0–100 power score per team, half rest-of-season roster strength and half results. Tap a team for the reasons behind its rank, a position-group radar, its best ROS lineup, weekly scoring and simulated playoff seeds.
 - **Wire**: every add, drop and trade, newest first. Each move is graded by the consensus ROS value gained or lost. Also shows the best available free agents and a trade ledger.
 - **Games**: projected scores and win odds for every matchup.

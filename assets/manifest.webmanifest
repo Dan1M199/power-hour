@@ -1,12 +1,12 @@
 {
-  "name": "The Playoff Hour",
-  "short_name": "Playoff Hour",
-  "description": "The playoff bracket, title odds, toilet bowl, waiver wire and data-nerd stats for the NFL Fantasy Championship league.",
+  "name": "The Championship Hour",
+  "short_name": "Champ Hour",
+  "description": "The title game: the prediction, both roads to the final, player trends, the games to watch, and who is missing. For the NFL Fantasy Championship league.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0D2415",
-  "theme_color": "#4FBDF2",
+  "background_color": "#17110A",
+  "theme_color": "#F2C14B",
   "icons": [
     { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },

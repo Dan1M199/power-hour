@@ -45,7 +45,7 @@ function absoluteShareCard() {
 // This writes the address-to-files map into index.html, where a tiny script preloads the page the address asks for
 // (rankings and Live for the bare address) as soon as the HTML arrives, so its code downloads alongside the main bundle.
 const PAGE_SRC = {
-  rankings: 'src/rankings/RankingsPage.jsx', live: 'src/live/LivePage.jsx', wire: 'src/wire/WirePage.jsx',
+  rankings: 'src/championship/ChampionshipPage.jsx', live: 'src/live/LivePage.jsx', wire: 'src/wire/WirePage.jsx',
   matchups: 'src/games/GamesPage.jsx', lab: 'src/lab/Lab.jsx', admin: 'src/admin/AdminShell.jsx',
 };
 function preloadFirstPage() {

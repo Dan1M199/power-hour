@@ -182,7 +182,7 @@ function Futures({ D, P, me, sel, onPick, h }) {
 }
 
 // the second half: the six who missed, ranked by power score, best of the worst first
-function Toilet({ D, P, me, h }) {
+export function Toilet({ D, P, me, h }) {
   const [open, setOpen] = useState(() => new Set());
   const flip = (rid, on) => setOpen((s) => { const n = new Set(s); if (on) n.add(rid); else n.delete(rid); return n; });
   return (

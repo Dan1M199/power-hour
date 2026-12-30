@@ -314,10 +314,10 @@ function initTopPill() {
 // ---------- hello ----------
 // Once per device: a glass note above the dock that names the update and the one gesture nobody would guess.
 function hello() {
-  const KEY = 'ph-hello-61';
+  const KEY = 'ph-hello-80';
   if (root.classList.contains('admin-mode') || root.classList.contains('locked')) return;
   try { if (localStorage.getItem(KEY)) return; localStorage.setItem(KEY, '1'); } catch { return; }
-  const note = el('div', 'tx-hello', `<b>6.1</b><span><strong>The cartoon glass is back.</strong> ${phone() ? 'Slide your thumb along the dock and lift to switch tabs.' : 'The league is back under stadium lights.'}</span>`);
+  const note = el('div', 'tx-hello', `<b>8.0</b><span><strong>It's championship week.</strong> ${phone() ? 'Slide your thumb along the dock and lift to switch tabs.' : 'Two teams, one trophy, everything in gold.'}</span>`);
   note.setAttribute('role', 'status');
   document.body.append(note);
   const close = () => { note.classList.remove('on'); setTimeout(() => note.remove(), 500); };

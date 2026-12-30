@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { GameOfTheWeek } from './GameOfTheWeek.jsx';
 import { MatchupCard } from './MatchupCard.jsx';
 import { useVotes } from './votes.js';
+import { gameOf } from '../championship/game.js';
+import { WatchGuide } from '../championship/WatchGuide.jsx';
 
 export function GamesPage({ D, me, h, calm, lite }) {
   const pv = D.previews, wk = pv[0]?.week;
@@ -42,6 +44,16 @@ export function GamesPage({ D, me, h, calm, lite }) {
     toggle(i, true);
     flip.current.scroll = true;
   };
+
+  // championship week: one matchup left, so this tab is the guide to the NFL games that decide it
+  const G = pv.length ? null : gameOf(D, h);
+  if (G?.watch.length) return <>
+    <section className="view-head ch-head"><div>
+      <h1><span className="wk">{`Week ${G.week}`}</span>Games to watch</h1>
+      <p>{`One matchup left: ${G.a.first} against ${G.b.first}. These are the NFL games that ${G.status === 'final' ? 'decided' : 'decide'} it.`}</p>
+    </div></section>
+    <WatchGuide G={G} h={h} />
+  </>;
 
   return <>
     <section className="view-head">

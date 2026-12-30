@@ -9,12 +9,15 @@ export function TitlePoll({ st, D, h, compact = false }) {
   const [poll, err] = usePoll();
   const opts = st.poll.options;
   useEffect(() => { loadPoll({ demo: st.poll.demo, field: opts.map((o) => o.rid) }); }, []);
-  const total = poll ? Object.values(poll.counts).reduce((a, n) => a + n, 0) : 0;
-  const voted = poll?.mine != null;
+  // only the teams on the ballot count (in the final that's the last two), and a pick for a team that's gone is up for
+  // another go
+  const total = poll ? opts.reduce((a, o) => a + (poll.counts[o.rid] || 0), 0) : 0;
+  const voted = poll?.mine != null && opts.some((o) => o.rid === poll.mine);
   const lead = voted ? Math.max(...opts.map((o) => poll.counts[o.rid] || 0)) : 0;
   const foot = !poll ? 'Model odds from 20,000 simulations.'
     : !poll.open ? `Picks are closed. ${total} ${total === 1 ? 'pick' : 'picks'} in.`
     : voted ? `${total} ${total === 1 ? 'pick' : 'picks'} so far${poll.local ? ' (demo: yours only)' : ''}. Tap another team to change yours.`
+    : poll.mine != null ? 'Your champion is out. Pick another.'
     : compact ? null : 'Tap your champion to see how the league voted.';
   return (
     <div className={`tp${voted ? ' voted' : ''}`} role="group" aria-label="Pick the champion">

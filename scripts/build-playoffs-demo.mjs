@@ -22,11 +22,17 @@ const rand = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s 
 const gauss = () => { let u = 0, v = 0; while (!u) u = rand(); while (!v) v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const score = (rid, w) => Math.max(55, Math.round(((T[rid].muWeek?.[w] ?? T[rid].projMean) + T[rid].projSd * gauss()) * 100) / 100);
 
+// each player's own up or down week, from a generator of its own so the team scores stay the same for a seed; the parts
+// add up to the team's score
+let ps = 991;
+const prand = () => { ps = (ps * 48271) % 2147483647; return ps / 2147483647; };
+const deal = (pts, was) => { const raw0 = was.map((x) => Math.max(0.4, x || 4) * (0.35 + 1.3 * prand())), k = pts / raw0.reduce((a, b) => a + b, 0); return raw0.map((x) => Math.round(x * k * 100) / 100); };
+
 const last = raw.league.settings.last_scored_leg;
 const lineupOf = Object.fromEntries(raw.matchups[last].map((m) => [m.roster_id, m]));
 const fill = (w, rows) => rows.map((m) => {
-  const pts = score(m.roster_id, w), was = lineupOf[m.roster_id], k = was.points ? pts / was.points : 1;
-  return { ...m, points: pts, starters: was.starters, players: was.players, starters_points: was.starters_points.map((x) => Math.round(x * k * 10) / 10), players_points: {} };
+  const pts = score(m.roster_id, w), was = lineupOf[m.roster_id];
+  return { ...m, points: pts, starters: was.starters, players: was.players, starters_points: deal(pts, was.starters_points), players_points: {} };
 });
 const split = (x) => ({ i: Math.floor(x), d: Math.round((x - Math.floor(x)) * 100) });
 for (let w = last + 1; w <= 14; w++) {
@@ -52,7 +58,7 @@ const playoffRows = (w, pairs) => {
   const ids = new Map(pairs.flatMap(([a, b], i) => [[a, i + 1], [b, i + 1]]));
   return raw.rosters.map((r) => {
     const m = lineupOf[r.roster_id], id = ids.get(r.roster_id) ?? null, p = id ? score(r.roster_id, w) : 0;
-    return { roster_id: r.roster_id, matchup_id: id, points: p, starters: m.starters, players: m.players, starters_points: m.starters_points, players_points: {} };
+    return { roster_id: r.roster_id, matchup_id: id, points: p, starters: m.starters, players: m.players, starters_points: p ? deal(p, m.starters_points) : [], players_points: {} };
   });
 };
 const won = (rows, a, b) => { const pa = rows.find((m) => m.roster_id === a).points, pb = rows.find((m) => m.roster_id === b).points; return pa >= pb ? a : b; };
@@ -64,6 +70,8 @@ if (round >= 2) {
   if (round >= 3) {
     const a = won(r1, S(4), S(5)), b = won(r1, S(3), S(6));
     raw.matchups[16] = playoffRows(16, [[S(1), a], [S(2), b]]); lastScored = 16;
+    // championship week: the lineups are in, nobody has kicked off
+    raw.matchups[17] = raw.rosters.map((r) => ({ roster_id: r.roster_id, matchup_id: null, points: 0, starters: lineupOf[r.roster_id].starters, players: r.players, starters_points: [], players_points: {} }));
   }
 }
 raw.league.settings = { ...raw.league.settings, last_scored_leg: lastScored, leg: lastScored + 1 };
