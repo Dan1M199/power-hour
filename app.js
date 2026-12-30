@@ -1,7 +1,7 @@
 import { computeLeague, PARTS } from './lib/engine.js';
 import { TEAM_COLORS } from './src/colors.js';
 import { buildStories, keyMatchup, matchupQuips } from './lib/stories.js';
-import { applyOverrides } from './lib/overrides.js';
+import { applyOverrides, cleanUsers } from './lib/overrides.js';
 import { shortName, nfl } from './lib/matchup.js';
 import { MEMBERS, photoUrl } from './lib/members.js';
 import { bullseye } from './lib/bullseye.js';
@@ -110,7 +110,7 @@ function leagueInput(raw, extra = {}) {
   const patched = ros ? applyOverrides(ros.values, undefined, { upcoming: (raw.league.settings?.last_scored_leg ?? 0) + 1 }) : { values: {}, applied: [] };
   return {
     input: {
-      league: raw.league, users: raw.users, rosters: raw.rosters, matchups: raw.matchups, transactions: raw.transactions,
+      league: raw.league, users: cleanUsers(raw.users), rosters: raw.rosters, matchups: raw.matchups, transactions: raw.transactions,
       players: ros ? ros.players : {}, ros: patched.values, byes: ros?.byes || {}, weekly: ros?.weekly || null,
       currentWeek: raw.state.week, lastScored: raw.league.settings?.last_scored_leg,
       // the power score always uses the engine's WEIGHTS: one formula, the same on every device
@@ -457,7 +457,7 @@ function finalStories() {
   const side = (s, o) => ({
     type: `final${s.k}`, group: 'league', tone: 'good', kicker: 'The final', stamp: isChamp(s.t) ? 'Title defense' : 'One win away', rids: [s.t.rid, o.t.rid], mark: [s.first],
     headline: isChamp(s.t) ? `${s.first} is one win from going back to back` : s.seed <= 2 ? `${s.first} did it the easy way, and has one game left to lose` : `${s.first} came in as the ${ordinal(s.seed)} seed and is one win from the title`,
-    deck: [...s.chapters.slice(0, 1), ...s.chapters.slice(-1)].map((c) => c.text).join(' ') + ` The model says ${pct(s.win)}.`,
+    deck: `${s.chapters[0].text} ${s.chapters.length > 1 ? `${s.chapters.at(-1).head}, ${s.chapters.at(-1).text}` : ''}` + ` The model says ${pct(s.win)}.`,
     tick: { hook: 'The final', line: `${s.first} is one win from the title.` },
   });
   const gone = ['Hamza', 'Mo'].map((n) => missing(DATA, playoffs(), G, byFirst(n), { first: firstName })).filter(Boolean);
